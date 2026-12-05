@@ -108,6 +108,9 @@
   position: relative;
   max-width: 720px;
   margin: 0 auto;
+  /* a turning square reaches past its own box at the corners; unclipped, that widens the page on phones */
+  overflow: hidden;
+  overflow: clip;
 }
 .wheelbox svg.wheel-halo {
   position: absolute;

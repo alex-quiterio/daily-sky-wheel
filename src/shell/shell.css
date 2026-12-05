@@ -157,6 +157,11 @@
 .minibar #mPlace {
   min-width: 0;
 }
+/* no control of the bar may be wider than the screen */
+.mb-row > * {
+  min-width: 0;
+  max-width: 100%;
+}
 @media (max-width: 599px) {
   .mb-row {
     gap: 5px;
