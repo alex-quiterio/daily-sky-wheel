@@ -27,6 +27,8 @@ export function drawQibla(svg: SVGSVGElement, bearing: number) {
       },
       svg,
     );
+  // everything tied to north sits in one group, so the dial can turn under a fixed needle of sight
+  const dial = el('g', { class: 'dial' }, svg);
   for (let d = 0; d < 360; d += 10) {
     const a = ((d - 90) * Math.PI) / 180,
       len = d % 90 === 0 ? 14 : d % 30 === 0 ? 9 : 5;
@@ -40,7 +42,7 @@ export function drawQibla(svg: SVGSVGElement, bearing: number) {
         stroke: 'var(--muted)',
         'stroke-width': d % 90 === 0 ? 1.6 : 0.8,
       },
-      svg,
+      dial,
     );
   }
   (
@@ -62,15 +64,16 @@ export function drawQibla(svg: SVGSVGElement, bearing: number) {
         'font-size': 14,
         fill: l === 'N' ? 'var(--gold-bright)' : 'var(--muted)',
         'font-family': 'var(--f-display)',
+        class: 'dial-upright',
       },
-      svg,
+      dial,
       l,
     );
   });
   const g = el(
     'g',
     { class: 'qibla-needle', style: `transform-origin:${c}px ${c}px; transform: rotate(${bearing}deg)` },
-    svg,
+    dial,
   );
   el(
     'path',
@@ -98,4 +101,15 @@ export function drawQibla(svg: SVGSVGElement, bearing: number) {
   );
   el('rect', { x: c - 9, y: c - R + 2, width: 18, height: 3, fill: 'var(--gold-bright)' }, g);
   el('circle', { cx: c, cy: c, r: 4, fill: 'var(--wheel-core)', stroke: 'var(--gold-bright)' }, svg);
+  // the way the device points, shown only while the dial follows it
+  el(
+    'path',
+    {
+      class: 'dial-facing',
+      d: `M${c} ${c - R + 3} L${c + 7} ${c - R - 9} L${c - 7} ${c - R - 9} Z`,
+      fill: 'var(--gold-bright)',
+      display: 'none',
+    },
+    svg,
+  );
 }

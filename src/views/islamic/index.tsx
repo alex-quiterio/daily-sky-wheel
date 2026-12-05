@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import * as Western from '#astro/western.ts';
 import * as Islamic from '#astro/islamic.ts';
 import * as Glossary from '#astro/glossary.ts';
+import { compassOf, turnDial, turnTo } from '#lib/compass.ts';
 import { defineView } from '#lib/state.ts';
 import { dateFormat, localParts, subtitleOf } from '#lib/time.ts';
 import type { HeaderInfo, Moment, ViewProps } from '#lib/types.ts';
@@ -10,6 +11,8 @@ import { Card } from '#components/Card.tsx';
 import { Drawing } from '#components/Drawing.tsx';
 import { ReadingCard } from '#components/ReadingCard.tsx';
 import { Row } from '#components/Row.tsx';
+import { HeadingControl } from '#components/HeadingControl.tsx';
+import { useHeading } from '#components/useHeading.ts';
 import { goTo, shareURL } from '#shell/controls.ts';
 import { PRAYERS } from '#views/islamic/constants.ts';
 import { drawQibla } from '#views/islamic/draw.ts';
@@ -175,7 +178,12 @@ function DatesAhead({ moment: { local } }: { moment: Moment }) {
 }
 
 function Qibla({ model: { qibla } }: { model: Model }) {
-  const compass = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(qibla.bearing / 45) % 8];
+  const compass = useHeading();
+  const { heading } = compass;
+  useEffect(() => {
+    const svg = document.getElementById('isQibla');
+    if (svg) turnDial(svg, heading, 150);
+  }, [qibla.bearing, heading]);
   return (
     <Card title={<>Qibla {<span class="ar">القبلة</span>}</>}>
       <Drawing
@@ -187,9 +195,16 @@ function Qibla({ model: { qibla } }: { model: Model }) {
         deps={[qibla.bearing]}
       />
       <div id="isQiblaText" class="is-qtext">
-        <b>{qibla.bearing.toFixed(1)}°</b> from true north ({compass}) · {Math.round(qibla.km).toLocaleString('en')} km
-        to the Kaaba
+        <b>{qibla.bearing.toFixed(1)}°</b> from true north ({compassOf(qibla.bearing)}) ·{' '}
+        {Math.round(qibla.km).toLocaleString('en')} km to the Kaaba
       </div>
+      <HeadingControl compass={compass}>
+        {heading != null && (
+          <>
+            You face <b>{compassOf(heading)}</b> ({heading}°). The Qibla is <b>{turnTo(qibla.bearing, heading)}</b>.
+          </>
+        )}
+      </HeadingControl>
     </Card>
   );
 }

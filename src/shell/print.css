@@ -119,7 +119,10 @@
   .wheelbox svg {
     max-width: 520px;
   }
-  .wheelbox svg .planets text {
+  .wheelstage {
+    max-width: 520px;
+  }
+  .wheelbox svg .pglyphs {
     filter: none;
   }
   /* the Moon keeps its dark disc so the lit part still reads as lit */

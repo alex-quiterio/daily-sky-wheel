@@ -620,7 +620,33 @@ function planetaryHours(
   return { dayRuler: DAY_RULER[weekday], hours: out };
 }
 
+// Where each point of a chart stands for the observer: azimuth (degrees from north, through east) and
+// altitude above the horizon. Seen from the Earth's centre and without the air's bending, so the Moon
+// can be a degree off and anything on the horizon half a degree.
+export interface SkyPoint {
+  name: string;
+  az: number;
+  alt: number;
+}
+function horizon(chart: Chart): SkyPoint[] {
+  const R = Math.PI / 180,
+    e = chart.eps * R,
+    phi = chart.lat * R;
+  return chart.pts.map((p) => {
+    const l = p.lon * R,
+      b = p.lat * R;
+    const dec = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
+    const ra = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l));
+    const H = chart.ramc * R - ra; // hour angle, west of the meridian
+    const north = Math.sin(dec) * Math.cos(phi) - Math.cos(dec) * Math.cos(H) * Math.sin(phi),
+      east = -Math.cos(dec) * Math.sin(H);
+    const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+    return { name: p.name, az: Core.norm(Math.atan2(east, north) / R), alt: alt / R };
+  });
+}
+
 export {
+  horizon,
   planetaryHours,
   HOUR_MEANING,
   CHALDEAN,

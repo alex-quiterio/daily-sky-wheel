@@ -2,6 +2,7 @@
 // The rules are checked on made-up points; the event searches are checked against the sky itself.
 import { describe, test } from 'node:test';
 import assert from 'node:assert';
+import * as Astronomy from 'astronomy-engine';
 import { Core as C, Western as E } from '#astro';
 
 const pt = (name: string, lon: number, speed = 0): C.Point => ({
@@ -637,5 +638,28 @@ describe('yearAhead', () => {
     }
     assert.match(ecl[3].detail, /best seen near \d+°N, \d+°E/);
     assert.ok(!/best seen/.test(ecl[1].detail));
+  });
+});
+
+describe('horizon', () => {
+  const when = new Date(Date.UTC(2026, 11, 4, 11, 30)),
+    place: [number, number] = [52.37, 4.9]; // Amsterdam
+  const sky = E.horizon(C.chart(when, ...place, 'placidus'));
+  const of = (name: string) => sky.find((p) => p.name === name)!;
+
+  test('agrees with the sky for the Sun and the planets', () => {
+    const obs = new Astronomy.Observer(...place, 0);
+    for (const name of ['Sun', 'Venus', 'Jupiter', 'Saturn']) {
+      const body = Astronomy.Body[name as keyof typeof Astronomy.Body];
+      const eq = Astronomy.Equator(body, when, obs, true, true);
+      const hor = Astronomy.Horizon(when, obs, eq.ra, eq.dec);
+      near(of(name).az, hor.azimuth, 0.2, `${name} azimuth`);
+      near(of(name).alt, hor.altitude, 0.2, `${name} altitude`);
+    }
+  });
+
+  test('a December noon Sun in Amsterdam is low in the south', () => {
+    near(of('Sun').az, 180, 10);
+    assert.ok(of('Sun').alt > 10 && of('Sun').alt < 20);
   });
 });

@@ -3,7 +3,7 @@ import * as Western from '#astro/western.ts';
 import { tips } from '#lib/state.ts';
 import { sg } from '#lib/format.ts';
 import { Dms, TipHead, TipRow, TipText } from '#components/Tip.tsx';
-import { ELEMENTS, KM_PER_AU, LIGHT_MIN_PER_AU } from '#views/solar/constants.ts';
+import { ELEMENTS, KM_PER_AU, LIGHT_MIN_PER_AU, POLARIS } from '#views/solar/constants.ts';
 import { BODY_GLYPH } from '#views/solar/draw.ts';
 import type { Model } from '#views/solar/types.ts';
 
@@ -114,6 +114,25 @@ function TipLilith() {
   );
 }
 
+function TipPolaris() {
+  if (!shown) return null;
+  const { polaris } = shown;
+  return (
+    <>
+      <TipHead>✦ Polaris · the North Star</TipHead>
+      <TipText>
+        The star the Earth's north pole points at, so it hardly moves while the rest of the sky turns around it. Shown
+        at the top of the orrery in the direction of the Earth's axis; it is far too distant to draw to scale.
+      </TipText>
+      <TipRow k="Off the true pole">{polaris.poleGap.toFixed(2)}°</TipRow>
+      <TipRow k="Height from here">
+        {polaris.alt.toFixed(1)}°{polaris.alt < 0 ? ', below the horizon' : ''}
+      </TipRow>
+      <TipRow k="Distance">about {POLARIS.ly} light-years</TipRow>
+    </>
+  );
+}
+
 function TipSun() {
   return (
     <>
@@ -145,5 +164,6 @@ Object.assign(tips, {
   'sol-moon': () => <TipMoon />,
   'sol-sun': () => <TipSun />,
   'sol-lilith': () => <TipLilith />,
+  'sol-polaris': () => <TipPolaris />,
   'sol-sign': (v: string) => <TipSign s={+v} />,
 });

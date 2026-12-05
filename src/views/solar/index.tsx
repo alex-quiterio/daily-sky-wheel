@@ -9,7 +9,7 @@ import { Drawing } from '#components/Drawing.tsx';
 import { Row } from '#components/Row.tsx';
 import * as Western from '#astro/western.ts';
 import { controls, goTo, shiftDay, toggleSecret } from '#shell/controls.ts';
-import { COLOR, ELEMENTS } from '#views/solar/constants.ts';
+import { COLOR, ELEMENTS, POLARIS } from '#views/solar/constants.ts';
 import { BODY_GLYPH, drawEarthMoon, drawOrrery, drawPhase } from '#views/solar/draw.ts';
 import { build } from '#views/solar/model.ts';
 import { au, lightTime, period, showing } from '#views/solar/tips.tsx';
@@ -44,7 +44,7 @@ function Orrery({ moment, model }: ViewProps<Model>) {
     <Card title="The Solar System" class="sol-orrery">
       <Drawing
         id="solOrrery"
-        viewBox="0 0 600 360"
+        viewBox="0 -60 600 420"
         role="img"
         aria-label="The Sun and the planets, seen from above, at this moment"
         draw={(svg) => drawOrrery(svg, model)}
@@ -74,6 +74,7 @@ function Orrery({ moment, model }: ViewProps<Model>) {
       <div class="legend">
         <span>Seen at a slant from above the north pole · 0° Aries to the right</span>
         <span>Distances on a log scale · sizes not to scale</span>
+        <span>The Earth's axis points at Polaris ✦</span>
       </div>
     </Card>
   );
@@ -111,6 +112,40 @@ function EarthMoon({ moment, model }: ViewProps<Model>) {
         {sg(Math.floor(moon.lilith / 30))} {Math.floor(moon.lilith % 30)}° {Western.SIGNS[Math.floor(moon.lilith / 30)]}
       </Row>
       <Row k="Earth from the Sun">{au(model.byName.Earth.sun)}</Row>
+    </Card>
+  );
+}
+
+// compass points, for the bearing of Polaris
+const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+
+function NorthStar({ moment, model }: ViewProps<Model>) {
+  const { alt, az, poleGap } = model.polaris;
+  const where = moment.place.name;
+  const point = COMPASS[Math.round(az / 22.5) % 16];
+  const left = moment.local.y - POLARIS.ly;
+  return (
+    <Card title="North Star · Polaris">
+      <p class="sol-ns">
+        {alt > 0 ? (
+          <>
+            From {where}, look <b>{point}</b> and <b>{Math.round(alt)}°</b> up: about as high as your latitude. It stays
+            there all night while the other stars wheel round it.
+          </>
+        ) : (
+          <>
+            Below the horizon from {where}. Polaris can only be seen from north of the equator; in the south the pole
+            has no bright star.
+          </>
+        )}
+      </p>
+      <Row k="Height">{alt.toFixed(1)}°</Row>
+      <Row k="Bearing">
+        {az.toFixed(1)}° {point}
+      </Row>
+      <Row k="Off the true pole">{poleGap.toFixed(2)}° · nearest around 2100</Row>
+      <Row k="Distance">about {POLARIS.ly} light-years</Row>
+      <Row k="Its light left">{left > 0 ? `around ${left} CE` : `around ${1 - left} BCE`}</Row>
     </Card>
   );
 }
@@ -183,6 +218,7 @@ function SolarView({ moment, model }: ViewProps<Model>) {
       </div>
       <div class="side">
         <EarthMoon moment={moment} model={model} />
+        <NorthStar moment={moment} model={model} />
         <Table model={model} />
       </div>
     </div>

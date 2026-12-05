@@ -25,9 +25,17 @@ export interface MoonInfo {
   lilithKind: 'mean' | 'true';
 }
 
+export interface Polaris {
+  alt: number; // degrees above the horizon at the place, with refraction
+  az: number; // bearing, degrees east of north
+  poleGap: number; // degrees from the true celestial pole, of date
+  dir: [number, number, number]; // unit vector, J2000 ecliptic axes, for the drawing
+}
+
 export interface Model {
   bodies: Body[];
   byName: Record<string, Body>;
   moon: MoonInfo;
   closest: Body; // the planet nearest the Earth
+  polaris: Polaris;
 }

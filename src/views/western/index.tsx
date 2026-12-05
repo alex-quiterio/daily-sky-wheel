@@ -7,6 +7,7 @@ import * as Western from '#astro/western.ts';
 import * as Glossary from '#astro/glossary.ts';
 import type { Pattern, YearEvent } from '#astro';
 import { APPROX, ASPECT_COLOR, ASPECT_GLYPH, EL_VAR, LABEL, VS } from '#lib/constants.ts';
+import { compassOf, offset, turnDial } from '#lib/compass.ts';
 import { isCompact } from '#lib/dom.ts';
 import { fmtPos, g, norm, pad, sg } from '#lib/format.ts';
 import { defineView, state as st } from '#lib/state.ts';
@@ -16,11 +17,13 @@ import { Bars } from '#components/Bars.tsx';
 import { Card } from '#components/Card.tsx';
 import { Chips } from '#components/Chips.tsx';
 import { Drawing } from '#components/Drawing.tsx';
+import { HeadingControl } from '#components/HeadingControl.tsx';
 import { ReadingCard } from '#components/ReadingCard.tsx';
+import { useHeading } from '#components/useHeading.ts';
 import { useStored } from '#components/useStored.ts';
 import { goTo, jumpTo, setHouses, setLilith, shiftDay, shareURL } from '#shell/controls.ts';
 import { SYSTEMS, YEAR_CATS } from '#views/western/constants.ts';
-import { drawMoon, drawWheel } from '#views/western/draw.ts';
+import { drawMoon, drawSky, drawWheel, SKY_C } from '#views/western/draw.ts';
 import { build } from '#views/western/model.ts';
 import type { Model } from '#views/western/types.ts';
 import '#views/western/tips.tsx';
@@ -65,20 +68,45 @@ function Wheel({ moment }: { moment: Moment }) {
           i
         </button>
       </div>
-      <Drawing
-        id="wheel"
-        viewBox="-16 -16 672 672"
-        role="img"
-        aria-label="Chart wheel"
-        draw={(svg) => drawWheel(svg, moment.chart, moment.asps)}
-        deps={[moment.chart, compact]}
-        onTouchStart={(e) => setTouch({ x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() })}
-        onTouchEnd={(e) => {
-          const dx = e.changedTouches[0].clientX - touch.x,
-            dy = e.changedTouches[0].clientY - touch.y;
-          if (Date.now() - touch.t < 600 && Math.abs(dx) > 60 && Math.abs(dy) < 45) shiftDay(dx < 0 ? 1 : -1);
-        }}
-      />
+      <div class="wheelstage">
+        {/* the two turning rings are layers of their own: the browser turns them without repainting the wheel */}
+        <svg class="wheel-halo" viewBox="-16 -16 672 672" aria-hidden="true">
+          <circle
+            cx="320"
+            cy="320"
+            r="312"
+            stroke="var(--gold)"
+            stroke-width="1"
+            stroke-dasharray="1 6"
+            stroke-opacity="0.7"
+          />
+        </svg>
+        <svg class="wheel-halo rev" viewBox="-16 -16 672 672" aria-hidden="true">
+          <circle
+            cx="320"
+            cy="320"
+            r="318"
+            stroke="var(--violet)"
+            stroke-width="0.8"
+            stroke-dasharray="2 14 1 9"
+            stroke-opacity="0.45"
+          />
+        </svg>
+        <Drawing
+          id="wheel"
+          viewBox="-16 -16 672 672"
+          role="img"
+          aria-label="Chart wheel"
+          draw={(svg) => drawWheel(svg, moment.chart, moment.asps)}
+          deps={[moment.chart, compact]}
+          onTouchStart={(e) => setTouch({ x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() })}
+          onTouchEnd={(e) => {
+            const dx = e.changedTouches[0].clientX - touch.x,
+              dy = e.changedTouches[0].clientY - touch.y;
+            if (Date.now() - touch.t < 600 && Math.abs(dx) > 60 && Math.abs(dy) < 45) shiftDay(dx < 0 ? 1 : -1);
+          }}
+        />
+      </div>
       <div class="legend">
         <span>
           <i style="border-color:var(--fire)"></i>square / opposition
@@ -94,6 +122,56 @@ function Wheel({ moment }: { moment: Moment }) {
         </span>
       </div>
     </div>
+  );
+}
+
+// ---------- the sky around you ----------
+function Sky({ moment }: { moment: Moment }) {
+  const sky = useMemo(() => Western.horizon(moment.chart), [moment.chart]);
+  const compass = useHeading();
+  const { heading } = compass;
+  useEffect(() => {
+    const svg = document.getElementById('skyCompass');
+    if (svg) turnDial(svg, heading, SKY_C);
+  }, [sky, heading]);
+  const up = sky.filter((p) => p.alt >= 0).sort((a, b) => b.alt - a.alt);
+  // what stands within a hand's width either side of the way the device points
+  const ahead = heading == null ? [] : up.filter((p) => Math.abs(offset(p.az, heading)) <= 20);
+  return (
+    <Card title="The sky around you" id="skyCard">
+      <Drawing
+        id="skyCompass"
+        viewBox="-8 -8 316 316"
+        role="img"
+        aria-label="Compass of the sky: where each body stands, by direction and height"
+        draw={(svg) => drawSky(svg, sky)}
+        deps={[sky]}
+      />
+      <p class="sky-note">
+        The gold circle is the horizon and the middle is straight overhead. Dimmed in the outer band: below the horizon.
+      </p>
+      <ul class="sky-list">
+        {up.map((p) => (
+          <li data-tip={`planet:${p.name}`} class="tipzone" tabIndex={0}>
+            <span class="g">{g(p.name)}</span> {LABEL[p.name] || p.name}{' '}
+            <b>
+              {compassOf(p.az)} {Math.round(p.az)}°
+            </b>
+            , {Math.round(p.alt)}° up
+          </li>
+        ))}
+      </ul>
+      <HeadingControl compass={compass}>
+        {heading != null && (
+          <>
+            You face <b>{compassOf(heading)}</b> ({heading}°).{' '}
+            {ahead.length
+              ? `Ahead of you: ${ahead.map((p) => `${LABEL[p.name] || p.name}, ${Math.round(p.alt)}° up`).join('; ')}.`
+              : 'Nothing of the chart stands above the horizon that way.'}
+          </>
+        )}
+      </HeadingControl>
+    </Card>
   );
 }
 
@@ -539,6 +617,7 @@ function WesternView({ moment, model }: ViewProps<Model>) {
       {/* left: the chart and its numbers */}
       <div class="side">
         <Wheel moment={moment} />
+        <Sky moment={moment} />
         <Positions moment={moment} />
         <Aspects moment={moment} />
         <Balance moment={moment} pats={model.pats} />

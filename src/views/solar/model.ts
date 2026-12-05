@@ -3,10 +3,26 @@ import * as Astronomy from 'astronomy-engine';
 import * as Core from '#astro/core.ts';
 import * as Western from '#astro/western.ts';
 import type { Moment } from '#lib/types.ts';
-import { ELEMENTS, KM_PER_AU, PLANETS } from '#views/solar/constants.ts';
-import type { Body, Model } from '#views/solar/types.ts';
+import { ELEMENTS, KM_PER_AU, PLANETS, POLARIS } from '#views/solar/constants.ts';
+import type { Body, Model, Polaris } from '#views/solar/types.ts';
 
 const toEcl = Astronomy.Rotation_EQJ_ECL();
+const D2R = Math.PI / 180;
+
+// the North Star from the place: precession, nutation and aberration of date, then refraction near the horizon
+Astronomy.DefineStar(Astronomy.Body.Star1, POLARIS.ra, POLARIS.dec, POLARIS.ly);
+function polaris(t: Astronomy.AstroTime, lat: number, lon: number): Polaris {
+  const obs = new Astronomy.Observer(lat, lon, 0);
+  const eq = Astronomy.Equator(Astronomy.Body.Star1, t, obs, true, true);
+  const hor = Astronomy.Horizon(t, obs, eq.ra, eq.dec, 'normal');
+  const ra = POLARIS.ra * 15 * D2R,
+    dec = POLARIS.dec * D2R;
+  const v = Astronomy.RotateVector(
+    toEcl,
+    new Astronomy.Vector(Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec), t),
+  );
+  return { alt: hor.altitude, az: hor.azimuth, poleGap: 90 - eq.dec, dir: [v.x, v.y, v.z] };
+}
 
 // fraction of the orbit since perihelion, from the body's true longitude and its mean elements
 function progress(name: string, lon: number): number {
@@ -17,7 +33,7 @@ function progress(name: string, lon: number): number {
   return Core.norm((M * 180) / Math.PI) / 360;
 }
 
-export function build({ when, byName, chart }: Moment): Model {
+export function build({ when, byName, chart, place }: Moment): Model {
   const t = Astronomy.MakeTime(when);
   const bodies: Body[] = PLANETS.map((name) => {
     const b = Astronomy.Body[name as keyof typeof Astronomy.Body];
@@ -59,6 +75,7 @@ export function build({ when, byName, chart }: Moment): Model {
       lilith: byName.Lilith.lon,
       lilithKind: chart.lilith,
     },
+    polaris: polaris(t, place.lat, place.lon),
     closest: others.reduce((a, b) => (b.earth < a.earth ? b : a)),
   };
 }

@@ -100,8 +100,53 @@
   margin: 0 auto;
   overflow: visible;
 }
-.wheelbox svg .planets text {
+.wheelbox svg .pglyphs {
   filter: drop-shadow(0 0 5px var(--glow));
+}
+/* the wheel, with its two turning rings laid over it */
+.wheelstage {
+  position: relative;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.wheelbox svg.wheel-halo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+#skyCompass {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: 0 auto;
+}
+.sky-note {
+  color: var(--muted);
+  font-size: 0.85em;
+  text-align: center;
+  margin: 6px 0;
+}
+.sky-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 14px;
+  font-size: 0.9em;
+}
+.sky-list .g {
+  font-family: var(--f-glyph);
+}
+.sky-list b {
+  font-family: var(--f-data);
+  font-weight: 400;
+  color: var(--gold-bright);
 }
 .legend i.dash {
   border-top-style: dashed;
@@ -220,6 +265,7 @@ ul.events button:focus-visible {
   #readingCard {
     order: 2;
   }
+  #skyCard,
   #todayCard {
     order: 3;
   }
@@ -290,15 +336,11 @@ ul.events button:focus-visible {
   border-color: var(--fire);
   color: var(--fire);
 }
-#wheel .halo {
-  transform-origin: 320px 320px;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  #wheel .halo {
+  .wheel-halo {
     animation: ring-spin 140s linear infinite;
   }
-  #wheel .halo.rev {
+  .wheel-halo.rev {
     animation-duration: 200s;
     animation-direction: reverse;
   }

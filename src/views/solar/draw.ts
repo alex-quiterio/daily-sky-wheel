@@ -10,6 +10,20 @@ const D2R = Math.PI / 180;
 const CX = 300,
   CY = 180; // the Sun, in the drawing
 export const TILT = 0.5; // how far the view is flattened: 1 straight down, 0 edge-on (here, about 60° from overhead)
+const RISE = Math.sqrt(1 - TILT * TILT); // how much of a height above the ecliptic shows on the drawing
+
+// a direction in J2000 ecliptic axes, as a unit step on the drawing
+function screenDir([x, y, z]: [number, number, number]): [number, number] {
+  const sx = x,
+    sy = -(y * TILT + z * RISE);
+  const n = Math.hypot(sx, sy) || 1;
+  return [sx / n, sy / n];
+}
+
+// a four-pointed star
+const starPath = (x: number, y: number, r: number) =>
+  `M${x},${y - r}L${x + r * 0.22},${y - r * 0.22}L${x + r},${y}L${x + r * 0.22},${y + r * 0.22}` +
+  `L${x},${y + r}L${x - r * 0.22},${y + r * 0.22}L${x - r},${y}L${x - r * 0.22},${y - r * 0.22}Z`;
 const INNER = 30,
   OUTER = 246; // radius of the Sun's edge and of the farthest orbit
 const SPREAD = Math.log(1 + 50 / 0.25);
@@ -63,6 +77,9 @@ function gradients(svg: SVGSVGElement) {
   el('stop', { offset: '0%', 'stop-color': '#fffbe6' }, sun);
   el('stop', { offset: '45%', 'stop-color': '#ffd36b' }, sun);
   el('stop', { offset: '100%', 'stop-color': '#ff9a3c' }, sun);
+  const star = el('radialGradient', { id: 'solStarGlow' }, defs);
+  el('stop', { offset: '0%', 'stop-color': '#cfe0ff', 'stop-opacity': 0.6 }, star);
+  el('stop', { offset: '100%', 'stop-color': '#cfe0ff', 'stop-opacity': 0 }, star);
   const halo = el('radialGradient', { id: 'solHalo' }, defs);
   el('stop', { offset: '0%', 'stop-color': '#ffcf6b', 'stop-opacity': 0.55 }, halo);
   el('stop', { offset: '100%', 'stop-color': '#ffcf6b', 'stop-opacity': 0 }, halo);
@@ -110,6 +127,30 @@ export function drawOrrery(svg: SVGSVGElement, model: Model) {
       },
       svg,
     ),
+  );
+  // the North Star, far beyond the drawing, in the direction the Earth's axis points
+  const [px, py] = screenDir(model.polaris.dir);
+  const sx = CX + px * 214,
+    sy = CY + py * 214;
+  const ps = el(
+    'g',
+    { class: 'tipzone sol-polaris', 'data-tip': 'sol-polaris:', tabindex: 0, 'aria-label': 'Polaris details' },
+    svg,
+  );
+  el('circle', { cx: sx, cy: sy, r: 16, fill: 'url(#solStarGlow)' }, ps);
+  el('path', { d: starPath(sx, sy, 9), fill: '#eaf2ff' }, ps);
+  el(
+    'text',
+    {
+      x: sx + 14,
+      y: sy,
+      'dominant-baseline': 'central',
+      'font-size': 12,
+      fill: 'var(--muted)',
+      'font-family': 'var(--f-body)',
+    },
+    ps,
+    'Polaris',
   );
   // the far side first, then the Sun, then the near side, so the nearer body covers the farther
   const drawn = model.bodies.map((b) => ({ b, xy: place(b.x, b.y) }));
@@ -179,8 +220,22 @@ function drawBody(svg: SVGSVGElement, model: Model, b: Body, [x, y]: [number, nu
     g,
     BODY_GLYPH[b.name] + VS,
   );
-  // the Moon around the Earth, far from scale
+  // the Moon around the Earth, far from scale, and the Earth's axis, pointing at the North Star
   if (b.name === 'Earth') {
+    const [ax, ay] = screenDir(model.polaris.dir);
+    el(
+      'line',
+      {
+        x1: x - ax * 9,
+        y1: y - ay * 9,
+        x2: x + ax * 13,
+        y2: y + ay * 13,
+        stroke: '#cfe0ff',
+        'stroke-width': 1.2,
+        'stroke-linecap': 'round',
+      },
+      g,
+    );
     const a = model.moon.geoLon * D2R;
     el(
       'ellipse',

@@ -1,6 +1,7 @@
 // Western tab: the chart wheel and the Moon picture, drawn as SVG.
 import * as Western from '#astro/western.ts';
 import type { Aspect, Chart, MoonPhase } from '#astro';
+import type { SkyPoint } from '#astro/western.ts';
 import { ASPECT_COLOR, EL_VAR, GLYPH, LABEL } from '#lib/constants.ts';
 import { el, isCompact } from '#lib/dom.ts';
 import { fmtPos, g, norm, pad, sg } from '#lib/format.ts';
@@ -59,39 +60,7 @@ function drawWheel(svg: SVGSVGElement, chart: Chart, asps: Aspect[]) {
   el('stop', { offset: '100%', style: 'stop-color:var(--wheel-core);stop-opacity:1' }, grad);
   el(
     'circle',
-    {
-      cx,
-      cy,
-      r: R0 + 12,
-      fill: 'none',
-      stroke: 'var(--gold)',
-      'stroke-width': 1,
-      'stroke-dasharray': '1 6',
-      'stroke-linecap': 'round',
-      'stroke-opacity': 0.7,
-      class: 'halo',
-    },
-    svg,
-  );
-  el(
-    'circle',
     { cx, cy, r: R0 + 5, fill: 'none', stroke: 'var(--gold)', 'stroke-width': 0.6, 'stroke-opacity': 0.5 },
-    svg,
-  );
-  el(
-    'circle',
-    {
-      cx,
-      cy,
-      r: R0 + 18,
-      fill: 'none',
-      stroke: 'var(--violet)',
-      'stroke-width': 0.8,
-      'stroke-dasharray': '2 14 1 9',
-      'stroke-linecap': 'round',
-      'stroke-opacity': 0.45,
-      class: 'halo rev',
-    },
     svg,
   );
   el(
@@ -140,25 +109,21 @@ function drawWheel(svg: SVGSVGElement, chart: Chart, asps: Aspect[]) {
       sg(s),
     );
   }
-  // degree ticks
+  // degree ticks: two paths, the tens and the rest, instead of 360 lines
+  const ticks = ['', ''];
   for (let d = 0; d < 360; d += 1) {
     const len = d % 10 === 0 ? 9 : d % 5 === 0 ? 6 : 3;
     const [x0, y0] = P(d, R1),
       [x1, y1] = P(d, R1 - len);
-    el(
-      'line',
-      {
-        x1: x0,
-        y1: y0,
-        x2: x1,
-        y2: y1,
-        stroke: 'var(--muted)',
-        'stroke-width': d % 10 === 0 ? 0.9 : 0.5,
-        'pointer-events': 'none',
-      },
-      svg,
-    );
+    ticks[d % 10 === 0 ? 0 : 1] += `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}`;
   }
+  ticks.forEach((d, i) =>
+    el(
+      'path',
+      { d, fill: 'none', stroke: 'var(--muted)', 'stroke-width': i ? 0.5 : 0.9, 'pointer-events': 'none' },
+      svg,
+    ),
+  );
   el('circle', { cx, cy, r: R1, fill: 'none', stroke: 'var(--gold)', 'stroke-width': 1 }, svg);
   el('circle', { cx, cy, r: RH, fill: 'none', stroke: 'var(--rule)', 'stroke-width': 1 }, svg);
   el('circle', { cx, cy, r: RC, fill: 'url(#coreGlow)', stroke: 'var(--gold)', 'stroke-width': 1 }, svg);
@@ -321,6 +286,8 @@ function drawWheel(svg: SVGSVGElement, chart: Chart, asps: Aspect[]) {
     if (!merged) break;
   }
   const gp = el('g', { class: 'planets' }, svg);
+  // the type sits in a group of its own, so its glow is worked out once and not once a letter
+  const gt = el('g', { class: 'pglyphs' }, svg);
   items.forEach((p) => {
     const [tx0, ty0] = P(p.lon, R1),
       [tx1, ty1] = P(p.lon, R2);
@@ -354,7 +321,7 @@ function drawWheel(svg: SVGSVGElement, chart: Chart, asps: Aspect[]) {
         tabindex: 0,
         'aria-label': `${LABEL[p.name] || p.name} details`,
       },
-      gp,
+      gt,
       g(p.name),
     );
     const [dx, dy] = P(p.disp, RD);
@@ -369,7 +336,7 @@ function drawWheel(svg: SVGSVGElement, chart: Chart, asps: Aspect[]) {
         fill: color,
         'font-family': 'var(--f-data)',
       },
-      gp,
+      gt,
       `${pos.deg}°${p.retro ? 'ʀ' : ''}`,
     );
     if (F.min) {
@@ -385,7 +352,7 @@ function drawWheel(svg: SVGSVGElement, chart: Chart, asps: Aspect[]) {
           fill: 'var(--muted)',
           'font-family': 'var(--f-data)',
         },
-        gp,
+        gt,
         pad(pos.min) + '′',
       );
     }
@@ -406,6 +373,101 @@ function drawMoon(svg: SVGSVGElement, phase: MoonPhase) {
   const sweepInner = k > 0 === waxing ? 0 : 1;
   const d = `M${c} ${c - r} A${r} ${r} 0 0 ${sweepOuter} ${c} ${c + r} A${rx} ${r} 0 0 ${sweepInner} ${c} ${c - r}Z`;
   el('path', { d, fill: 'var(--moonlit)', 'fill-opacity': 0.95 }, svg);
+}
+
+// The sky around the observer as a compass held flat: north up, east to the right, the zenith in the
+// middle and the horizon the gold circle. What is below the horizon sits dimmed in the band outside it.
+const SKY_C = 150;
+function drawSky(svg: SVGSVGElement, sky: SkyPoint[]) {
+  svg.innerHTML = '';
+  const c = SKY_C,
+    R = 108, // the horizon
+    BELOW = 30; // width of the band for what is under it
+  const at = (az: number, r: number): [number, number] => {
+    const a = ((az - 90) * Math.PI) / 180;
+    return [c + r * Math.cos(a), c + r * Math.sin(a)];
+  };
+  el(
+    'circle',
+    { cx: c, cy: c, r: R + BELOW, fill: 'var(--wheel-bg)', 'fill-opacity': 0.5, stroke: 'var(--rule)' },
+    svg,
+  );
+  el(
+    'circle',
+    { cx: c, cy: c, r: R, fill: 'var(--wheel-bg)', 'fill-opacity': 0.7, stroke: 'var(--gold)', 'stroke-width': 1.4 },
+    svg,
+  );
+  for (const alt of [30, 60])
+    el(
+      'circle',
+      { cx: c, cy: c, r: (R * (90 - alt)) / 90, fill: 'none', stroke: 'var(--rule)', 'stroke-dasharray': '2 4' },
+      svg,
+    );
+  el('circle', { cx: c, cy: c, r: 1.5, fill: 'var(--muted)' }, svg);
+  const dial = el('g', { class: 'dial' }, svg);
+  let ticks = '';
+  for (let d = 0; d < 360; d += 10) {
+    const [x0, y0] = at(d, R),
+      [x1, y1] = at(d, R - (d % 90 === 0 ? 10 : d % 30 === 0 ? 6 : 3));
+    ticks += `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  }
+  el('path', { d: ticks, fill: 'none', stroke: 'var(--muted)', 'stroke-width': 0.8 }, dial);
+  ['N', 'E', 'S', 'W'].forEach((l, i) => {
+    const [x, y] = at(i * 90, R + BELOW + 11);
+    el(
+      'text',
+      {
+        x,
+        y,
+        'text-anchor': 'middle',
+        'dominant-baseline': 'central',
+        'font-size': 13,
+        fill: l === 'N' ? 'var(--gold-bright)' : 'var(--muted)',
+        'font-family': 'var(--f-display)',
+        class: 'dial-upright',
+      },
+      dial,
+      l,
+    );
+  });
+  // the lowest first, so that what stands high is drawn on top
+  [...sky]
+    .sort((a, b) => a.alt - b.alt)
+    .forEach((p) => {
+      const up = p.alt >= 0;
+      const [x, y] = at(p.az, up ? (R * (90 - p.alt)) / 90 : R + 6 + ((BELOW - 12) * -p.alt) / 90);
+      const isText = (GLYPH[p.name] || '').length > 1;
+      el(
+        'text',
+        {
+          x,
+          y,
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central',
+          'font-size': isText ? 8 : up ? 16 : 12,
+          fill: up ? 'var(--ink)' : 'var(--muted)',
+          'fill-opacity': up ? 1 : 0.7,
+          'font-family': isText ? 'var(--f-data)' : 'var(--f-glyph)',
+          'data-tip': `planet:${p.name}`,
+          class: 'tipzone dial-upright',
+          tabindex: 0,
+          'aria-label': `${LABEL[p.name] || p.name} details`,
+        },
+        dial,
+        g(p.name),
+      );
+    });
+  // the way the device points, shown only while the dial follows it
+  el(
+    'path',
+    {
+      class: 'dial-facing',
+      d: `M${c} ${c - R - BELOW + 4} L${c + 6} ${c - R - BELOW - 7} L${c - 6} ${c - R - BELOW - 7} Z`,
+      fill: 'var(--gold-bright)',
+      display: 'none',
+    },
+    svg,
+  );
 }
 
 // light up the aspects of the planet or aspect under the pointer
@@ -434,4 +496,4 @@ function focusWheel(key: string | null) {
 
 onTipFocus(focusWheel);
 
-export { drawWheel, drawMoon };
+export { drawWheel, drawMoon, drawSky, SKY_C };

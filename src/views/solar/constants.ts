@@ -44,5 +44,9 @@ export const SIZE: Record<string, number> = {
   Pluto: 2.8,
 };
 
+// Polaris (α Ursae Minoris), J2000, from SIMBAD: right ascension in hours, declination in degrees; its distance
+// from Gaia is uncertain, 430 to 450 light-years
+export const POLARIS = { ra: 2.5303027, dec: 89.2641109, ly: 433 };
+
 export const KM_PER_AU = 149597870.7;
 export const LIGHT_MIN_PER_AU = 8.316746;
