@@ -49,6 +49,7 @@ button,select,input{font:inherit;color:inherit}
 .glyph{font-family:var(--font-glyph);font-variant-emoji:text}
 [hidden]{display:none!important}
 
+:root{--bar:0px;--edge:color-mix(in srgb,var(--ink) 22%,transparent)}
 .app{display:grid;grid-template-columns:310px minmax(0,1fr);min-height:100vh}
 .rail{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:28px 20px 20px;border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:18px}
 .wordmark{font-family:var(--font-display);font-weight:400;font-size:2.3rem;line-height:1;margin:0;letter-spacing:.01em}
@@ -81,9 +82,9 @@ main{padding:44px clamp(16px,4.5vw,64px) 96px;min-width:0}
 .view{max-width:70ch}
 .view.wide{max-width:1060px}
 h2{font-family:var(--font-display);font-weight:400;font-size:clamp(2.1rem,4.4vw,3.3rem);line-height:1.06;margin:0 0 14px;text-wrap:balance}
-h3{font-family:var(--font-display);font-weight:400;font-size:1.85rem;line-height:1.15;margin:2.4em 0 .5em;text-wrap:balance;scroll-margin-top:16px}
+h3{font-family:var(--font-display);font-weight:400;font-size:1.85rem;line-height:1.15;margin:2.4em 0 .5em;text-wrap:balance;scroll-margin-top:calc(var(--bar) + 16px)}
 .chapter h3{padding-top:.9em;border-top:1px solid var(--line)}
-h4{font-family:var(--font-caps);font-weight:400;font-size:1.12rem;letter-spacing:.08em;text-transform:lowercase;color:var(--gold);margin:1.9em 0 .4em;scroll-margin-top:16px}
+h4{font-family:var(--font-caps);font-weight:400;font-size:1.12rem;letter-spacing:.08em;text-transform:lowercase;color:var(--gold);margin:1.9em 0 .4em;scroll-margin-top:calc(var(--bar) + 16px)}
 p{margin:0 0 1em}
 .lede{font-size:1.22rem;line-height:1.5;color:var(--muted);font-style:italic}
 .chapter .lede::first-letter{font-family:var(--font-display);font-style:normal;float:left;font-size:3.5em;line-height:.82;padding:.06em .1em 0 0;color:var(--gold)}
@@ -102,7 +103,7 @@ p{margin:0 0 1em}
 .stats{font-size:.92rem;color:var(--muted);font-variant-numeric:tabular-nums;max-width:none!important}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;max-width:none!important}
 
-.chapter .table-wrap{overflow-x:auto;margin:1.3em 0;border:1px solid var(--line);background:var(--surface)}
+.chapter .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1.3em 0;border:1px solid var(--line);background:linear-gradient(to right,var(--surface) 40%,transparent) left/36px 100% no-repeat local,linear-gradient(to left,var(--surface) 40%,transparent) right/36px 100% no-repeat local,linear-gradient(to right,var(--edge),transparent) left/14px 100% no-repeat scroll,linear-gradient(to left,var(--edge),transparent) right/14px 100% no-repeat scroll,var(--surface)}
 .chapter table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.45;font-variant-numeric:tabular-nums}
 .chapter th,.chapter td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
 .chapter th{font-family:var(--font-caps);font-weight:400;letter-spacing:.08em;text-transform:lowercase;color:var(--gold);border-bottom:1px solid var(--gold);white-space:nowrap}
@@ -113,7 +114,7 @@ p{margin:0 0 1em}
 .chapter aside p:last-child{margin-bottom:0}
 .chapter blockquote{margin:1.2em 0;padding-left:18px;border-left:1px solid var(--gold);color:var(--muted);font-style:italic}
 .chapter dl.terms{display:grid;grid-template-columns:minmax(130px,max-content) 1fr;gap:9px 20px;font-size:.95rem}
-.chapter dl.terms dt{font-weight:600}
+.chapter dl.terms dt{font-weight:600;scroll-margin-top:calc(var(--bar) + 16px)}
 .chapter dl.terms dd{margin:0}
 .chapter ol.practice li,.chapter ol.questions li{margin-bottom:.55em}
 .chapter ol.practice li::marker,.chapter ol.questions li::marker{font-family:var(--font-display);font-style:italic;color:var(--gold)}
@@ -197,32 +198,78 @@ p{margin:0 0 1em}
 #gloss dd{margin:0}
 #gloss dd a.src{font-size:.8rem;font-style:italic;margin-left:6px;white-space:nowrap}
 
-.rail-toggle{display:none}
+.rail-toggle,.here,.read-bar{display:none}
+.rail-body{display:contents}
 @media (max-width:900px){
-  .app{grid-template-columns:minmax(0,1fr)}
-  .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
-  .rail-toggle{display:inline-flex;align-self:flex-start}
-  .rail.closed .collapsible{display:none}
-  .wheel-wrap{grid-template-columns:minmax(0,1fr)}
-  main{padding-top:24px}
-  .layers li{border-right:0;border-bottom:1px solid var(--line)}
-  .layers li:last-child{border-bottom:0}
+  :root{--bar:54px}
+  html.locked{overflow:hidden}
+  body{font-size:17px}
+  .app{grid-template-columns:minmax(0,1fr);padding-top:var(--bar)}
+  /* the index rail becomes a fixed bar that opens into a full-screen index */
+  .rail{position:fixed;inset:0 0 auto 0;z-index:30;height:var(--bar);overflow:hidden;border-right:0;border-bottom:1px solid var(--line);padding:0 16px;gap:0}
+  .rail:not(.closed){height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:32px;gap:16px;border-bottom:0}
+  .rail-head{display:flex;align-items:center;gap:12px;flex:none;min-height:var(--bar);position:sticky;top:0;z-index:1;background:var(--surface)}
+  .rail:not(.closed) .rail-head{border-bottom:1px solid var(--line)}
+  .wordmark{font-size:1.55rem}
+  .rail .sub{display:none}
+  .here{display:block;flex:1;min-width:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:italic;color:var(--muted);font-size:.88rem}
+  .rail:not(.closed) .here{visibility:hidden}
+  .rail-toggle{display:inline-flex;flex:none;padding:7px 14px}
+  .rail.closed .rail-body{display:none}
+  .read-bar{display:block;position:absolute;left:0;top:calc(var(--bar) - 2px);height:2px;width:0;background:var(--gold)}
+  .rail:not(.closed) .read-bar{display:none}
+  .rail .back{margin-top:8px}
+  .navlink{padding:11px 10px;font-size:1.05rem}
+  .subnav button{padding:9px 8px;font-size:.95rem}
+  #q{padding:11px 12px}
+  #results button{padding:10px 8px;font-size:1rem}
+  .btn{padding:10px 16px}
+  .planet-row button{padding:8px 12px}
+  main{padding-top:24px;padding-bottom:72px}
+  /* wheel: the reading panel sits straight under the wheel and the planets */
+  .wheel-wrap{grid-template-columns:minmax(0,1fr);gap:16px}
+  .wheel-wrap>div:first-child{display:contents}
+  #wheel{order:1;max-width:460px;justify-self:center}
+  .planet-row{order:2;margin-top:0}
+  .panel{order:3;min-height:0;padding:20px 18px}
+  .panel h3{font-size:1.9rem}
+  .legend{order:4;margin-top:0}
+  .wheel-wrap .note-box{order:5;margin:0}
+  .layers{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line)}
+  .layers li,.layers li:last-child{border:0;background:var(--surface)}
   .chapter dl.terms,#gloss dl{grid-template-columns:1fr;gap:2px}
   .chapter dl.terms dd,#gloss dd{margin-bottom:10px}
-  body{font-size:17px}
+  .chapter table:has(th:nth-child(3)){min-width:520px}
+  .chapter table:has(th:nth-child(4)){min-width:640px}
+  .chapter table:has(th:nth-child(6)){min-width:820px}
+  .chapter aside{padding:12px 16px}
+  .chapter-foot{flex-direction:column;align-items:stretch;margin-top:40px}
+  .chapter-foot .btn{justify-content:center;text-align:center}
+  .formula{font-size:1.7rem}
+  .cards{grid-template-columns:minmax(0,1fr)}
 }
-@media print{.rail,.chapter-foot,.hero canvas{display:none}.app{display:block}}
+@media (max-width:420px){
+  .layers{grid-template-columns:minmax(0,1fr)}
+  .panel dl{grid-template-columns:1fr;gap:0}
+  .panel dd{margin-bottom:8px}
+  .hero{padding:26px 22px}
+}
+@media print{.rail,.chapter-foot,.hero canvas{display:none}.app{display:block;padding-top:0}}
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="rail closed" id="rail">
-  <div>
-    <h1 class="wordmark"><a href="#map">Ecliptic<i>.</i></a></h1>
-    <p class="sub">A course in reading the sky</p>
+  <div class="rail-head">
+    <div>
+      <h1 class="wordmark"><a href="#map">Ecliptic<i>.</i></a></h1>
+      <p class="sub">A course in reading the sky</p>
+    </div>
+    <span class="here" id="here" aria-hidden="true"></span>
+    <button class="btn rail-toggle" id="rail-toggle" type="button" aria-expanded="false" aria-controls="rail-body">Index</button>
   </div>
-  <button class="btn rail-toggle" id="rail-toggle" type="button" aria-expanded="false">Show index</button>
-  <div class="collapsible" style="display:contents">
+  <i class="read-bar" id="read-bar" aria-hidden="true"></i>
+  <div class="rail-body" id="rail-body">
   <div class="collapsible">
     <label class="label" for="q">Search headings and terms</label>
     <input id="q" type="search" placeholder="e.g. Saturn return, cadent, yod" autocomplete="off">
@@ -2885,6 +2932,8 @@ function show(v,target){
   $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
   $$('[data-nav]').forEach(a=>a.dataset.nav===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $$('.subnav').forEach(s=>s.hidden=s.dataset.for!==v);
+  const ci=chapters.findIndex(c=>c.id===v);
+  $('#here').textContent=ci>=0?`${ci+1} \u00B7 ${shortTitle(chapters[ci])}`:v==='build'?'Build from the pieces':v==='glossary'?'Glossary':'The whole chart';
   if(target&&document.contains(target))target.scrollIntoView();else window.scrollTo(0,0);
 }
 function route(){
@@ -3090,11 +3139,22 @@ function build(){
 }
 $$('.builder select').forEach(x=>{x.addEventListener('change',build);x.addEventListener('input',build)});
 
-/* ---------- rail toggle (small screens) ---------- */
-$('#rail-toggle').onclick=()=>{const r=$('#rail'),c=r.classList.toggle('closed');$('#rail-toggle').textContent=c?'Show index':'Hide index';$('#rail-toggle').setAttribute('aria-expanded',!c)};
-$('#rail').addEventListener('click',e=>{if(e.target.closest('a.navlink,#results button')&&matchMedia('(max-width:860px)').matches&&!$('#rail').classList.contains('closed'))$('#rail-toggle').click()});
-
-
+/* ---------- index bar (small screens) ---------- */
+const small=matchMedia('(max-width:900px)'), rail=$('#rail'), tog=$('#rail-toggle');
+function setIndex(open){
+  rail.classList.toggle('closed',!open);tog.textContent=open?'Close':'Index';tog.setAttribute('aria-expanded',open);
+  document.documentElement.classList.toggle('locked',open&&small.matches);
+  if(open)rail.scrollTop=0;
+}
+tog.onclick=()=>setIndex(rail.classList.contains('closed'));
+/* capture phase: the index closes before the tapped link scrolls the page */
+rail.addEventListener('click',e=>{if(small.matches&&e.target.closest('a.navlink,.wordmark a,.subnav button,#results button'))setIndex(false)},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!rail.classList.contains('closed')){setIndex(false);tog.focus()}});
+small.addEventListener('change',()=>setIndex(false));
+let ticking=false;
+function readBar(){ticking=false;const d=document.documentElement,max=d.scrollHeight-innerHeight;$('#read-bar').style.width=(max>0?Math.min(100,100*scrollY/max):0)+'%'}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(readBar)}},{passive:true});
+addEventListener('hashchange',()=>requestAnimationFrame(readBar));
 
 /* ---------- hero: stats and a fixed field of stars ---------- */
 (function(){
