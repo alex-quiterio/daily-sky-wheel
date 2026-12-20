@@ -610,6 +610,22 @@ function YearAhead({ moment }: { moment: Moment }) {
   );
 }
 
+// ---------- the way into the course ----------
+// A page of its own, outside the app: eight chapters on how to read a chart.
+function StudyLink() {
+  return (
+    <Card title="Learn to read it" id="studyCard">
+      <p class="study-lede">
+        A course in eight chapters: signs, planets, houses, aspects, timing, and how to turn a wheel like this one into
+        a reading.
+      </p>
+      <a class="study-link" href="study/">
+        Open the course <span aria-hidden="true">→</span>
+      </a>
+    </Card>
+  );
+}
+
 // ---------- the tab ----------
 function WesternView({ moment, model }: ViewProps<Model>) {
   return (
@@ -638,6 +654,7 @@ function WesternView({ moment, model }: ViewProps<Model>) {
         <Day moment={moment} model={model} />
         <PlanetaryHours moment={moment} />
         <YearAhead moment={moment} />
+        <StudyLink />
       </div>
     </div>
   );

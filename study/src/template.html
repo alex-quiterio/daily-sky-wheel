@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ecliptic: a course in reading the sky</title>
+<meta name="description" content="A long-form course in Western astrology: eight researched chapters on history, signs, planets, houses, aspects, timing and depth psychology, with an interactive zodiac wheel, a placement builder, a glossary and source lists.">
+<meta name="theme-color" content="#0b1024">
+<link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Spectral:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Symbols:wght@400&family=Noto+Sans+Symbols+2&display=swap">
+<style>
+/* Layout: a printed star atlas. Index rail on the left like a book's contents leaf; one reading column on the
+   right; a single view at a time. Vellum by day, night sky by dark. Gold is the only accent. */
+:root{
+  --bg:#f3eee1; --surface:#faf7ee; --ink:#1b2040; --muted:#62627a; --line:#d8cfb8;
+  --accent:#86600c; --accent-soft:#ebe2c8; --gold:#86600c;
+  --fire:#a8452c; --earth:#55703a; --air:#2c7388; --water:#474aa6;
+  --glow:rgba(134,96,12,.10);
+  --font-display:'IM Fell English','Iowan Old Style','Palatino Linotype',Georgia,serif;
+  --font-caps:'IM Fell English SC','IM Fell English',Georgia,serif;
+  --font-body:'Spectral','Iowan Old Style',Georgia,serif;
+  --font-glyph:'Noto Sans Symbols','Noto Sans Symbols 2','Apple Symbols','Segoe UI Symbol',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0b1024; --surface:#121935; --ink:#ebe5d4; --muted:#a2a5bd; --line:#2b3359;
+    --accent:#d9b56c; --accent-soft:#1c2447; --gold:#d9b56c;
+    --fire:#e38d6f; --earth:#a8c07f; --air:#84c4d8; --water:#9c9ef2;
+    --glow:rgba(217,181,108,.09);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b1024; --surface:#121935; --ink:#ebe5d4; --muted:#a2a5bd; --line:#2b3359;
+  --accent:#d9b56c; --accent-soft:#1c2447; --gold:#d9b56c;
+  --fire:#e38d6f; --earth:#a8c07f; --air:#84c4d8; --water:#9c9ef2;
+  --glow:rgba(217,181,108,.09);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:radial-gradient(90vw 70vh at 85% -10%,var(--glow),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:var(--font-body);font-size:18px;line-height:1.62}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.glyph{font-family:var(--font-glyph);font-variant-emoji:text}
+[hidden]{display:none!important}
+
+.app{display:grid;grid-template-columns:310px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:28px 20px 20px;border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:18px}
+.wordmark{font-family:var(--font-display);font-weight:400;font-size:2.3rem;line-height:1;margin:0;letter-spacing:.01em}
+.wordmark a{color:var(--ink);text-decoration:none}
+.wordmark i{color:var(--gold);font-style:normal}
+.rail .sub{font-family:var(--font-display);font-style:italic;color:var(--muted);font-size:1rem;margin:6px 0 0}
+.rail nav{display:flex;flex-direction:column;gap:3px}
+.label{font-family:var(--font-caps);font-size:.86rem;letter-spacing:.14em;text-transform:lowercase;color:var(--gold);margin:10px 0 2px;display:flex;align-items:center;gap:10px}
+.label::after{content:'';flex:1;height:1px;background:var(--line)}
+.navlink{display:flex;gap:9px;align-items:baseline;padding:6px 10px;border-radius:4px;text-decoration:none;color:var(--ink);font-size:.98rem;line-height:1.3;border-left:2px solid transparent}
+.navlink:hover{background:var(--accent-soft)}
+.navlink[aria-current="page"]{border-left-color:var(--gold);background:var(--accent-soft)}
+.navlink .num{font-family:var(--font-display);font-style:italic;color:var(--gold);min-width:1.3em}
+.navlink .hint{color:var(--muted);font-size:.8rem;font-style:italic;margin-left:auto}
+.navlink .done{margin-left:auto;color:var(--gold);font-size:.8rem;font-style:italic}
+.subnav{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px 31px;border-left:1px solid var(--line);padding-left:8px}
+.subnav button{background:none;border:0;text-align:left;padding:3px 6px;border-radius:4px;font-size:.86rem;color:var(--muted);cursor:pointer;line-height:1.3}
+.subnav button:hover{color:var(--accent);background:var(--accent-soft)}
+#q{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+#results{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+#results button{background:none;border:0;text-align:left;padding:5px 8px;border-radius:4px;font-size:.9rem;cursor:pointer;line-height:1.3}
+#results button:hover{background:var(--accent-soft)}
+#results small{display:block;color:var(--muted);font-style:italic}
+.progress{font-size:.86rem;color:var(--muted);font-style:italic}
+.bar{height:3px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--gold);width:0}
+.rail .back{margin-top:auto;font-size:.86rem;color:var(--muted)}
+
+main{padding:44px clamp(16px,4.5vw,64px) 96px;min-width:0}
+.view{max-width:70ch}
+.view.wide{max-width:1060px}
+h2{font-family:var(--font-display);font-weight:400;font-size:clamp(2.1rem,4.4vw,3.3rem);line-height:1.06;margin:0 0 14px;text-wrap:balance}
+h3{font-family:var(--font-display);font-weight:400;font-size:1.85rem;line-height:1.15;margin:2.4em 0 .5em;text-wrap:balance;scroll-margin-top:16px}
+.chapter h3{padding-top:.9em;border-top:1px solid var(--line)}
+h4{font-family:var(--font-caps);font-weight:400;font-size:1.12rem;letter-spacing:.08em;text-transform:lowercase;color:var(--gold);margin:1.9em 0 .4em;scroll-margin-top:16px}
+p{margin:0 0 1em}
+.lede{font-size:1.22rem;line-height:1.5;color:var(--muted);font-style:italic}
+.chapter .lede::first-letter{font-family:var(--font-display);font-style:normal;float:left;font-size:3.5em;line-height:.82;padding:.06em .1em 0 0;color:var(--gold)}
+.crumbs{font-family:var(--font-caps);letter-spacing:.14em;text-transform:lowercase;font-size:.88rem;color:var(--gold);margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+.crumbs a{color:var(--gold);text-decoration:none}
+.meta{font-size:.9rem;color:var(--muted);margin:-2px 0 20px;font-variant-numeric:tabular-nums}
+
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);background:var(--surface);padding:clamp(28px,5vw,64px);margin-bottom:34px}
+.hero::after{content:'';position:absolute;inset:7px;border:1px solid var(--line);pointer-events:none}
+#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:var(--ink)}
+.hero>*:not(canvas){position:relative;max-width:34ch}
+.hero h2{font-size:clamp(2.4rem,5.6vw,4.3rem);max-width:13ch}
+.hero h2 em{color:var(--gold)}
+.hero .lede{max-width:46ch}
+.eyebrow{font-family:var(--font-caps);letter-spacing:.2em;text-transform:lowercase;color:var(--gold);font-size:.95rem;margin:0 0 14px}
+.stats{font-size:.92rem;color:var(--muted);font-variant-numeric:tabular-nums;max-width:none!important}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;max-width:none!important}
+
+.chapter .table-wrap{overflow-x:auto;margin:1.3em 0;border:1px solid var(--line);background:var(--surface)}
+.chapter table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.45;font-variant-numeric:tabular-nums}
+.chapter th,.chapter td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.chapter th{font-family:var(--font-caps);font-weight:400;letter-spacing:.08em;text-transform:lowercase;color:var(--gold);border-bottom:1px solid var(--gold);white-space:nowrap}
+.chapter tr:last-child td{border-bottom:0}
+.chapter aside{margin:1.5em 0;padding:14px 20px;font-size:.96rem;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--ink)}
+.chapter aside.example{border-left-color:var(--gold)}
+.chapter aside strong:first-child{font-family:var(--font-caps);font-weight:400;letter-spacing:.08em;text-transform:lowercase;color:var(--gold)}
+.chapter aside p:last-child{margin-bottom:0}
+.chapter blockquote{margin:1.2em 0;padding-left:18px;border-left:1px solid var(--gold);color:var(--muted);font-style:italic}
+.chapter dl.terms{display:grid;grid-template-columns:minmax(130px,max-content) 1fr;gap:9px 20px;font-size:.95rem}
+.chapter dl.terms dt{font-weight:600}
+.chapter dl.terms dd{margin:0}
+.chapter ol.practice li,.chapter ol.questions li{margin-bottom:.55em}
+.chapter ol.practice li::marker,.chapter ol.questions li::marker{font-family:var(--font-display);font-style:italic;color:var(--gold)}
+.chapter ul.sources{font-size:.9rem;padding-left:1.1em;line-height:1.5}
+.chapter ul.sources li{margin-bottom:.5em;overflow-wrap:anywhere}
+.chapter-foot{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:52px;padding-top:22px;border-top:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:1px solid var(--line);border-radius:2px;background:var(--surface);cursor:pointer;text-decoration:none;color:var(--ink);font-size:.95rem;transition:border-color .2s,color .2s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.primary:hover{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+.btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+
+.layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0;margin:18px 0 8px;padding:0;list-style:none;border:1px solid var(--line);background:var(--surface)}
+.layers li{padding:16px 18px;border-right:1px solid var(--line)}
+.layers li:last-child{border-right:0}
+.layers b{display:block;font-family:var(--font-display);font-size:1.5rem;font-weight:400}
+.layers small{display:block;font-family:var(--font-caps);letter-spacing:.14em;text-transform:lowercase;color:var(--gold);font-size:.82rem}
+.layers span{font-size:.92rem;color:var(--muted)}
+.wheel-wrap{display:grid;grid-template-columns:minmax(280px,460px) minmax(0,1fr);gap:32px;align-items:start;margin:22px 0}
+#wheel{width:100%;height:auto;display:block;overflow:visible}
+#wheel .seg{stroke:var(--gold);stroke-width:.7;cursor:pointer;transition:opacity .2s}
+#wheel .seg:hover{opacity:.75}
+#wheel .seg.sel{stroke:var(--ink);stroke-width:2.2}
+#wheel text{fill:var(--ink);pointer-events:none;text-anchor:middle;dominant-baseline:central}
+#wheel .sg{font-family:var(--font-glyph);font-size:19px}
+#wheel .hn{font-size:13px;font-family:var(--font-display);font-style:italic}
+#wheel .hub{fill:var(--surface);stroke:var(--gold);stroke-width:.7}
+#wheel .ring{fill:none;stroke:var(--line);stroke-width:.7}
+#wheel .tick{stroke:var(--gold);stroke-width:.7}
+#wheel .halo{fill:none;stroke:var(--gold);stroke-width:.8;stroke-dasharray:1 6;opacity:.7;transform-origin:200px 200px}
+@media (prefers-reduced-motion: no-preference){#wheel .halo{animation:turn 420s linear infinite}}
+@keyframes turn{to{transform:rotate(360deg)}}
+#wheel .asp{fill:none;stroke-width:1.3}
+#wheel .asp.opp,#wheel .asp.sq{stroke:var(--fire)}
+#wheel .asp.tri,#wheel .asp.sex{stroke:var(--air)}
+#wheel .asp.sq,#wheel .asp.sex{stroke-dasharray:5 4}
+#wheel .axis{font-size:10px;fill:var(--muted);font-family:var(--font-caps);letter-spacing:.1em}
+.fire{fill:color-mix(in srgb,var(--fire) 22%,var(--surface))}
+.earth{fill:color-mix(in srgb,var(--earth) 22%,var(--surface))}
+.air{fill:color-mix(in srgb,var(--air) 22%,var(--surface))}
+.water{fill:color-mix(in srgb,var(--water) 22%,var(--surface))}
+.house{fill:var(--surface)}
+.house.ang{fill:var(--accent-soft)}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:.84rem;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:0}
+.planet-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.planet-row button{border:1px solid var(--line);background:var(--surface);border-radius:2px;padding:4px 10px;cursor:pointer;font-size:.92rem}
+.planet-row button:hover,.planet-row button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.panel{position:relative;background:var(--surface);border:1px solid var(--line);padding:24px 26px;min-height:280px}
+.panel h3{margin:0 0 4px;font-size:2.2rem;border:0;padding:0}
+.panel .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.tag{font-family:var(--font-caps);letter-spacing:.08em;text-transform:lowercase;font-size:.84rem;padding:1px 10px;border:1px solid var(--line);color:var(--muted)}
+.panel dl{display:grid;grid-template-columns:max-content 1fr;gap:5px 16px;font-size:.93rem;margin:14px 0;line-height:1.45}
+.panel dt{color:var(--gold);font-style:italic}
+.panel dd{margin:0}
+.panel .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin:18px 0;padding:0;list-style:none}
+.card{background:var(--surface);border:1px solid var(--line);padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.card .n{font-family:var(--font-display);font-style:italic;color:var(--gold);font-size:1.05rem}
+.card a.t{font-family:var(--font-display);font-size:1.45rem;line-height:1.15;text-decoration:none;color:var(--ink)}
+.card a.t:hover{color:var(--accent)}
+.card p{font-size:.92rem;color:var(--muted);margin:0;line-height:1.5}
+.card .m{font-size:.82rem;color:var(--muted);margin-top:auto;padding-top:6px;font-variant-numeric:tabular-nums}
+.note-box{font-size:.92rem;color:var(--muted);border-left:1px solid var(--gold);padding-left:16px;margin:26px 0}
+
+.builder{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;background:var(--surface);border:1px solid var(--line);padding:18px 20px;margin:18px 0}
+.builder label{display:flex;flex-direction:column;gap:4px;font-family:var(--font-caps);letter-spacing:.1em;text-transform:lowercase;font-size:.86rem;color:var(--gold)}
+.builder select{padding:7px 8px;border:1px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:1rem;letter-spacing:0;text-transform:none}
+.formula{font-family:var(--font-display);font-size:2.1rem;line-height:1.15;margin:24px 0 12px}
+#b-out ol{padding-left:1.2em}
+#b-out li{margin-bottom:.6em}
+#b-out li::marker{font-family:var(--font-display);font-style:italic;color:var(--gold)}
+.ladder{list-style:none;padding:0;margin:18px 0;display:flex;flex-direction:column;gap:0;counter-reset:step;border:1px solid var(--line);background:var(--surface)}
+.ladder li{counter-increment:step;display:grid;grid-template-columns:2.4em 1fr;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line)}
+.ladder li:last-child{border-bottom:0}
+.ladder li::before{content:counter(step,upper-roman);font-family:var(--font-display);font-size:1.25rem;color:var(--gold);line-height:1.3}
+.ladder b{display:block;font-weight:600}
+.ladder span{font-size:.92rem;color:var(--muted)}
+#gloss dl{display:grid;grid-template-columns:minmax(140px,max-content) 1fr;gap:11px 22px;font-size:.95rem}
+#gloss dt{font-weight:600}
+#gloss dd{margin:0}
+#gloss dd a.src{font-size:.8rem;font-style:italic;margin-left:6px;white-space:nowrap}
+
+.rail-toggle{display:none}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  .rail-toggle{display:inline-flex;align-self:flex-start}
+  .rail.closed .collapsible{display:none}
+  .wheel-wrap{grid-template-columns:minmax(0,1fr)}
+  main{padding-top:24px}
+  .layers li{border-right:0;border-bottom:1px solid var(--line)}
+  .layers li:last-child{border-bottom:0}
+  .chapter dl.terms,#gloss dl{grid-template-columns:1fr;gap:2px}
+  .chapter dl.terms dd,#gloss dd{margin-bottom:10px}
+  body{font-size:17px}
+}
+@media print{.rail,.chapter-foot,.hero canvas{display:none}.app{display:block}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="rail closed" id="rail">
+  <div>
+    <h1 class="wordmark"><a href="#map">Ecliptic<i>.</i></a></h1>
+    <p class="sub">A course in reading the sky</p>
+  </div>
+  <button class="btn rail-toggle" id="rail-toggle" type="button" aria-expanded="false">Show index</button>
+  <div class="collapsible" style="display:contents">
+  <div class="collapsible">
+    <label class="label" for="q">Search headings and terms</label>
+    <input id="q" type="search" placeholder="e.g. Saturn return, cadent, yod" autocomplete="off">
+    <div id="results" aria-live="polite"></div>
+  </div>
+  <nav class="collapsible" aria-label="Guide index">
+    <span class="label">Start</span>
+    <a class="navlink" href="#map" data-nav="map">The whole chart <span class="hint">top down</span></a>
+    <a class="navlink" href="#build" data-nav="build">Build from the pieces <span class="hint">bottom up</span></a>
+    <a class="navlink" href="#glossary" data-nav="glossary">Glossary of terms</a>
+    <span class="label">Chapters</span>
+    <div id="chapnav"></div>
+  </nav>
+  <div class="progress collapsible"><span id="prog-text">0 of 8 chapters studied</span><div class="bar"><i id="prog-bar"></i></div></div>
+  <p class="back collapsible"><a href="../">Open the Daily Sky Wheel</a> to see today's chart.</p>
+  </div>
+</aside>
+
+<main>
+<section class="view wide" data-view="map">
+  <header class="hero">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <p class="eyebrow">A course in eight chapters</p>
+    <h2>Learn to read the sky as a <em>language</em></h2>
+    <p class="lede">A birth chart is a diagram of the sky for one moment and one place. This course teaches its grammar in full: where it came from, how each part works, where the traditions disagree, and how to turn symbols into a reading you can test against a life.</p>
+    <p class="stats" id="stats"></p>
+    <div class="cta"><a class="btn primary" href="#foundations">Begin with chapter one</a><a class="btn" href="#build">Build a placement</a></div>
+  </header>
+  <h3 id="map-layers" style="margin-top:0">Four layers make a chart</h3>
+  <ul class="layers">
+    <li><small>what acts</small><b>Planets</b><span>Ten drives or functions, from the Sun to Pluto.</span></li>
+    <li><small>how it acts</small><b>Signs</b><span>Twelve styles built from four elements and three modalities.</span></li>
+    <li><small>where it acts</small><b>Houses</b><span>Twelve areas of life, set by the time and place of birth.</span></li>
+    <li><small>how they speak</small><b>Aspects</b><span>Angles that link the planets or set them against each other.</span></li>
+  </ul>
+
+  <h3 id="map-wheel">The zodiac wheel</h3>
+  <p style="max-width:68ch">Select a sign on the outer ring, a house on the inner ring, or a planet below. Selecting a sign also draws its relationships to the other signs: the same lines astrologers call aspects.</p>
+  <div class="wheel-wrap">
+    <div>
+      <svg id="wheel" viewBox="-8 -8 416 416" role="group" aria-label="Zodiac wheel with twelve signs and twelve houses"></svg>
+      <div class="legend">
+        <span><i style="background:var(--fire)"></i>Fire</span><span><i style="background:var(--earth)"></i>Earth</span>
+        <span><i style="background:var(--air)"></i>Air</span><span><i style="background:var(--water)"></i>Water</span>
+        <span>Red lines: opposition and square (dashed)</span><span>Blue lines: trine and sextile (dashed)</span>
+      </div>
+      <div class="planet-row" id="planet-row" role="group" aria-label="Planets"></div>
+      <p class="note-box" style="margin-top:14px">This is the teaching layout, with Aries lined up on the 1st house. In a real chart the houses rotate against the signs according to the birth time, so any sign can fall on any house.</p>
+    </div>
+    <div class="panel" id="panel" aria-live="polite"></div>
+  </div>
+
+  <h3 id="map-chapters">Chapters</h3>
+  <p style="max-width:68ch">Read in order for a full course, or jump to what you need. Each chapter ends with key terms, exercises for your own chart, study questions and its sources.</p>
+  <ul class="cards" id="cards"></ul>
+
+  <p class="note-box" style="max-width:68ch">On method. Astrology is taught here as a symbolic tradition with a long documented history. Claims are attributed to the traditions and authors that make them, disagreements between schools are stated, and the first chapter covers the scientific critique. Every chapter lists the sources it was researched from.</p>
+</section>
+
+<section class="view" data-view="build">
+  <h2>Build from the pieces</h2>
+  <p class="lede">Start with one planet in one sign in one house and see how the three layers combine. Then climb: add an aspect, follow the ruler, and work toward the whole chart.</p>
+  <div class="builder">
+    <label>Planet<select id="b-planet"></select></label>
+    <label>Sign<select id="b-sign"></select></label>
+    <label>House<select id="b-house"></select></label>
+    <label>Aspect (optional)<select id="b-aspect"></select></label>
+    <label>To planet<select id="b-planet2"></select></label>
+  </div>
+  <div id="b-out" aria-live="polite"></div>
+
+  <h3 id="build-ladder">The ladder from one symbol to a whole chart</h3>
+  <p>Each step uses the one before it. The links open the chapter that teaches that step.</p>
+  <ol class="ladder">
+    <li><div><b>One symbol</b><span>Learn each planet, sign and house alone. <a href="#planets-personal">Planets</a>, <a href="#signs">signs</a>, <a href="#houses">houses</a>.</span></div></li>
+    <li><div><b>One placement</b><span>Combine planet, sign and house into one sentence, as above. Note the planet's dignity and its ruler.</span></div></li>
+    <li><div><b>One aspect</b><span>Link two placements and describe their conversation. <a href="#aspects">Aspects</a>.</span></div></li>
+    <li><div><b>Patterns and balance</b><span>Elements, modalities, stelliums, T-squares, the chart ruler. <a href="#aspects">Chart patterns and synthesis</a>.</span></div></li>
+    <li><div><b>The whole chart as one story</b><span>Find the themes that repeat three times and narrate them. <a href="#depth">Psychological and evolutionary reading</a>.</span></div></li>
+    <li><div><b>The chart in time</b><span>Transits, returns, progressions and eclipses activate the pattern. <a href="#timing">Timing</a>.</span></div></li>
+    <li><div><b>Two charts</b><span>Synastry and composite charts describe a relationship. <a href="#depth">Relationships</a>.</span></div></li>
+  </ol>
+  <p><a class="btn" href="#map">Return to the whole chart</a></p>
+</section>
+
+<section class="view" data-view="glossary" id="gloss">
+  <h2>Glossary</h2>
+  <p class="lede">Every key term from all eight chapters, in alphabetical order. Each links back to the chapter that explains it.</p>
+  <dl id="gloss-list"></dl>
+</section>
+
+<!--CHAPTERS-->
+</main>
+</div>
+
+<script>
+const SIGNS=[
+ {n:'Aries',g:'\u2648',d:'Mar 21 to Apr 19',el:'Fire',mo:'Cardinal',r:'Mars',style:'direct, quick and competitive',core:'The urge to begin and to act on impulse. Courage and initiative, with impatience as the cost.'},
+ {n:'Taurus',g:'\u2649',d:'Apr 20 to May 20',el:'Earth',mo:'Fixed',r:'Venus',style:'steady, sensual and slow to move',core:'The urge to hold, build and enjoy what is tangible. Endurance and loyalty, with stubbornness as the cost.'},
+ {n:'Gemini',g:'\u264A',d:'May 21 to Jun 20',el:'Air',mo:'Mutable',r:'Mercury',style:'curious, verbal and restless',core:'The urge to learn, compare and connect ideas. Versatility and wit, with scattered attention as the cost.'},
+ {n:'Cancer',g:'\u264B',d:'Jun 21 to Jul 22',el:'Water',mo:'Cardinal',r:'Moon',style:'protective, sensitive and attached to the familiar',core:'The urge to care, belong and protect. Emotional memory and tenacity, with defensiveness as the cost.'},
+ {n:'Leo',g:'\u264C',d:'Jul 23 to Aug 22',el:'Fire',mo:'Fixed',r:'Sun',style:'warm, proud and expressive',core:'The urge to create and to be seen for who one is. Generosity and heart, with pride as the cost.'},
+ {n:'Virgo',g:'\u264D',d:'Aug 23 to Sep 22',el:'Earth',mo:'Mutable',r:'Mercury',style:'precise, practical and self-critical',core:'The urge to refine, improve and be useful. Skill and discernment, with anxiety over flaws as the cost.'},
+ {n:'Libra',g:'\u264E',d:'Sep 23 to Oct 22',el:'Air',mo:'Cardinal',r:'Venus',style:'relational, fair-minded and conflict-averse',core:'The urge to relate, weigh and bring things into balance. Tact and a sense of justice, with indecision as the cost.'},
+ {n:'Scorpio',g:'\u264F',d:'Oct 23 to Nov 21',el:'Water',mo:'Fixed',r:'Mars',mr:'Pluto',style:'intense, private and all-or-nothing',core:'The urge to go to the bottom of things and to merge completely. Depth and resilience, with control and suspicion as the cost.'},
+ {n:'Sagittarius',g:'\u2650',d:'Nov 22 to Dec 21',el:'Fire',mo:'Mutable',r:'Jupiter',style:'expansive, frank and hungry for meaning',core:'The urge to explore and to find a larger meaning. Optimism and candour, with excess and preaching as the cost.'},
+ {n:'Capricorn',g:'\u2651',d:'Dec 22 to Jan 19',el:'Earth',mo:'Cardinal',r:'Saturn',style:'disciplined, strategic and reserved',core:'The urge to achieve, structure and take responsibility. Patience and competence, with rigidity as the cost.'},
+ {n:'Aquarius',g:'\u2652',d:'Jan 20 to Feb 18',el:'Air',mo:'Fixed',r:'Saturn',mr:'Uranus',style:'detached, principled and unconventional',core:'The urge to think independently and serve an idea of the collective. Originality and fairness, with emotional distance as the cost.'},
+ {n:'Pisces',g:'\u2653',d:'Feb 19 to Mar 20',el:'Water',mo:'Mutable',r:'Jupiter',mr:'Neptune',style:'porous, compassionate and imaginative',core:'The urge to dissolve boundaries and feel part of something whole. Empathy and imagination, with escapism as the cost.'}
+];
+const PLANETS=[
+ {n:'Sun',g:'\u2609',grp:'Luminary',fn:'identity, vitality and the sense of purpose',noun:'sense of self',per:'1 year',ps:'about 30 days',dom:['Leo'],ex:'Aries',ch:'planets-personal'},
+ {n:'Moon',g:'\u263D',grp:'Luminary',fn:'emotional needs, instinct and what feels safe',noun:'emotional life',per:'27.3 days',ps:'about 2.5 days',dom:['Cancer'],ex:'Taurus',ch:'planets-personal'},
+ {n:'Mercury',g:'\u263F',grp:'Personal',fn:'thinking, learning and speech',noun:'mind',per:'88 days around the Sun; about 1 year through the zodiac',ps:'about 2 to 10 weeks',dom:['Gemini','Virgo'],ex:'Virgo',ch:'planets-personal'},
+ {n:'Venus',g:'\u2640',grp:'Personal',fn:'attraction, taste, pleasure and what you value',noun:'way of loving and valuing',per:'225 days around the Sun; about 1 year through the zodiac',ps:'about 4 weeks, up to 4 months when retrograde',dom:['Taurus','Libra'],ex:'Pisces',ch:'planets-personal'},
+ {n:'Mars',g:'\u2642',grp:'Personal',fn:'desire, assertion and the will to act',noun:'drive',per:'about 2 years',ps:'about 6 to 7 weeks, up to 7 months when retrograde',dom:['Aries','Scorpio'],ex:'Capricorn',ch:'planets-personal'},
+ {n:'Jupiter',g:'\u2643',grp:'Social',fn:'growth, meaning and confidence',noun:'search for growth and meaning',per:'11.9 years',ps:'about 1 year',dom:['Sagittarius','Pisces'],ex:'Cancer',ch:'planets-outer'},
+ {n:'Saturn',g:'\u2644',grp:'Social',fn:'limits, responsibility and long effort',noun:'relationship to limits and duty',per:'29.5 years',ps:'about 2.5 years',dom:['Capricorn','Aquarius'],ex:'Libra',ch:'planets-outer'},
+ {n:'Uranus',g:'\u2645',grp:'Transpersonal',fn:'independence, disruption and invention',noun:'need for freedom and change',per:'84 years',ps:'about 7 years',mod:'Aquarius',ch:'planets-outer'},
+ {n:'Neptune',g:'\u2646',grp:'Transpersonal',fn:'imagination, longing and the dissolving of boundaries',noun:'longing and imagination',per:'165 years',ps:'about 14 years',mod:'Pisces',ch:'planets-outer'},
+ {n:'Pluto',g:'\u2647',grp:'Transpersonal',fn:'intensity, compulsion and deep change',noun:'capacity for deep change',per:'248 years',ps:'12 to 31 years',mod:'Scorpio',ch:'planets-outer'}
+];
+const HOUSES=[
+ {t:'the body, appearance and how you meet the world',old:'Helm, or Hour-marker',joy:'Mercury'},
+ {t:'money, possessions and self-worth',old:'Gate of Hades'},
+ {t:'siblings, neighbours, everyday learning and communication',old:'Goddess',joy:'Moon'},
+ {t:'home, family, roots and private life',old:'Subterranean place'},
+ {t:'creativity, play, romance and children',old:'Good Fortune',joy:'Venus'},
+ {t:'daily work, health routines and service',old:'Bad Fortune',joy:'Mars'},
+ {t:'partnership, marriage and open opponents',old:'Setting place'},
+ {t:'shared resources, intimacy, loss and inheritance',old:'Idle place'},
+ {t:'travel, higher learning, belief and philosophy',old:'God',joy:'Sun'},
+ {t:'career, reputation and public role',old:'Midheaven'},
+ {t:'friends, groups, allies and hopes for the future',old:'Good Spirit',joy:'Jupiter'},
+ {t:'solitude, retreat, hidden matters and the unconscious',old:'Bad Spirit',joy:'Saturn'}
+];
+const ASPECTS=[
+ {n:'conjunction',deg:0,t:'are fused and act as one'},
+ {n:'sextile',deg:60,t:'cooperate when you make the effort'},
+ {n:'square',deg:90,t:'rub against each other, and the friction pushes for action'},
+ {n:'trine',deg:120,t:'flow together easily, sometimes too easily to notice'},
+ {n:'opposition',deg:180,t:'pull in opposite directions, and are often met through other people'}
+];
+const ORD=n=>n+(n===1?'st':n===2?'nd':n===3?'rd':'th');
+const KIND=i=>[0,3,6,9].includes(i)?'Angular':[1,4,7,10].includes(i)?'Succedent':'Cadent';
+const sign=n=>SIGNS.find(s=>s.n===n), opp=n=>SIGNS[(SIGNS.findIndex(s=>s.n===n)+6)%12].n;
+const G=c=>`<span class="glyph">${c}\uFE0E</span>`;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* ---------- views and routing ---------- */
+const chapters=$$('section.chapter');
+chapters.forEach(c=>{c.classList.add('view');c.dataset.view=c.id});
+const VIEWS=['map','build','glossary',...chapters.map(c=>c.id)];
+const titleOf=c=>$('h2',c).textContent.trim();
+const shortTitle=c=>titleOf(c).split(':')[0];
+let pending=null, current=null;
+
+function show(v,target){
+  if(!VIEWS.includes(v))v='map';
+  current=v;
+  $$('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
+  $$('[data-nav]').forEach(a=>a.dataset.nav===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $$('.subnav').forEach(s=>s.hidden=s.dataset.for!==v);
+  if(target&&document.contains(target))target.scrollIntoView();else window.scrollTo(0,0);
+}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  let t=pending;pending=null;
+  if(VIEWS.includes(h))return show(h,t);
+  const el=h&&document.getElementById(h), ch=el&&el.closest('section.chapter');
+  if(ch)return show(ch.id,el);
+  show('map');
+}
+function go(view,target){
+  if(location.hash==='#'+view)show(view,target);else{pending=target||null;location.hash=view}
+}
+addEventListener('hashchange',route);
+
+function findHeading(chId,re){
+  const ch=document.getElementById(chId);if(!ch)return null;
+  const hs=$$('h3,h4',ch);
+  return hs.find(h=>re.test(h.textContent.trim()))||null;
+}
+
+/* ---------- progress ---------- */
+const KEY='astro-guide-done';
+let done=[];try{done=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+function saveDone(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+function paintProgress(){
+  const n=chapters.filter(c=>done.includes(c.id)).length;
+  $('#prog-text').textContent=`${n} of ${chapters.length} chapters studied`;
+  $('#prog-bar').style.width=(chapters.length?100*n/chapters.length:0)+'%';
+  $$('[data-nav]').forEach(a=>{const d=$('.done',a);if(d)d.textContent=done.includes(a.dataset.nav)?'studied':''});
+  $$('.mark').forEach(b=>{const on=done.includes(b.dataset.ch);b.setAttribute('aria-pressed',on);b.textContent=on?'Studied. Click to unmark':'Mark chapter as studied'});
+}
+
+/* ---------- chapter chrome, nav, cards ---------- */
+const index=[];
+chapters.forEach((c,i)=>{
+  const words=c.textContent.trim().split(/\s+/).length, mins=Math.round(words/220);
+  const h2=$('h2',c);
+  h2.insertAdjacentHTML('beforebegin',`<div class="crumbs"><a href="#map">The whole chart</a><span>\u00B7</span><span>Chapter ${i+1} of ${chapters.length}</span></div>`);
+  const lede=$('.lede',c);
+  (lede||h2).insertAdjacentHTML('afterend',`<p class="meta">${words.toLocaleString()} words, about ${mins} minutes. ${$$('ul.sources li',c).length} sources.</p>`);
+  const prev=chapters[i-1], next=chapters[i+1];
+  c.insertAdjacentHTML('beforeend',`<div class="chapter-foot">
+    ${prev?`<a class="btn" href="#${prev.id}">Previous: ${shortTitle(prev)}</a>`:`<a class="btn" href="#map">The whole chart</a>`}
+    <button class="btn mark" type="button" data-ch="${c.id}"></button>
+    ${next?`<a class="btn primary" href="#${next.id}">Next: ${shortTitle(next)}</a>`:`<a class="btn primary" href="#build">Build from the pieces</a>`}</div>`);
+  $('#chapnav').insertAdjacentHTML('beforeend',`<a class="navlink" href="#${c.id}" data-nav="${c.id}"><span class="num">${i+1}</span><span>${shortTitle(c)}</span><span class="done"></span></a><div class="subnav" data-for="${c.id}" hidden></div>`);
+  const sub=$(`.subnav[data-for="${c.id}"]`);
+  $$('h3',c).forEach(h=>{
+    const b=document.createElement('button');b.type='button';b.textContent=h.textContent;
+    b.onclick=()=>h.scrollIntoView();sub.append(b);
+  });
+  $$('h3,h4',c).forEach(h=>index.push({text:h.textContent.trim(),where:shortTitle(c),ch:c.id,el:h}));
+  $$('dl.terms dt',c).forEach(dt=>index.push({text:dt.textContent.trim(),where:'Term in '+shortTitle(c),ch:c.id,el:dt}));
+  $('#cards').insertAdjacentHTML('beforeend',`<li class="card"><span class="n">Chapter ${['one','two','three','four','five','six','seven','eight','nine','ten'][i]||i+1}</span><a class="t" href="#${c.id}">${titleOf(c)}</a><p>${lede?lede.textContent:''}</p><span class="m">${words.toLocaleString()} words, about ${mins} min</span></li>`);
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.mark');if(!b)return;
+  const id=b.dataset.ch;done=done.includes(id)?done.filter(x=>x!==id):[...done,id];saveDone();paintProgress();
+});
+
+/* ---------- glossary ---------- */
+const terms=[];
+chapters.forEach(c=>$$('dl.terms dt',c).forEach(dt=>{const dd=dt.nextElementSibling;if(dd&&dd.tagName==='DD')terms.push({t:dt.textContent.trim(),d:dd.innerHTML,ch:c})}));
+terms.sort((a,b)=>a.t.localeCompare(b.t,'en',{sensitivity:'base'}));
+$('#gloss-list').innerHTML=terms.map(x=>`<dt>${x.t}</dt><dd>${x.d} <a class="src" href="#${x.ch.id}">${shortTitle(x.ch)}</a></dd>`).join('')||'<dt>No terms yet</dt><dd></dd>';
+
+/* ---------- search ---------- */
+function search(){
+  const q=$('#q').value.trim().toLowerCase(), box=$('#results');box.innerHTML='';
+  if(q.length<2)return;
+  const hits=index.filter(x=>x.text.toLowerCase().includes(q)).slice(0,25);
+  if(!hits.length){box.innerHTML='<small style="color:var(--muted)">No heading or term matches. Try a shorter word.</small>';return}
+  hits.forEach(x=>{const b=document.createElement('button');b.type='button';b.innerHTML=`${x.text.replace(/</g,'&lt;')}<small>${x.where}</small>`;b.onclick=()=>go(x.ch,x.el);box.append(b)});
+}
+$('#q').addEventListener('input',search);
+
+/* ---------- wheel ---------- */
+const NS='http://www.w3.org/2000/svg', wheel=$('#wheel');
+const pt=(r,deg)=>{const a=deg*Math.PI/180;return[200+r*Math.cos(a),200-r*Math.sin(a)]};
+function seg(r1,r2,a0,a1){const p=[pt(r1,a0),pt(r1,a1),pt(r2,a1),pt(r2,a0)].map(x=>x.map(v=>v.toFixed(2)).join(' '));
+  return`M${p[0]}A${r1} ${r1} 0 0 0 ${p[1]}L${p[2]}A${r2} ${r2} 0 0 1 ${p[3]}Z`}
+function el(tag,attrs,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
+const aspLayer=el('g',{});
+wheel.append(el('circle',{cx:200,cy:200,r:204,class:'halo'}));
+for(let d=0;d<360;d+=5){const big=d%30===0,a=pt(193,d),b=pt(big?201:197,d);wheel.append(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:'tick'}))}
+SIGNS.forEach((s,i)=>{
+  const a0=180+i*30,a1=a0+30,mid=a0+15;
+  const p=el('path',{d:seg(192,150,a0,a1),class:'seg '+s.el.toLowerCase(),tabindex:0,role:'button','aria-label':s.n,'data-sign':i});
+  const h=el('path',{d:seg(148,112,a0,a1),class:'seg house'+(i%3===0?' ang':''),tabindex:0,role:'button','aria-label':ORD(i+1)+' house','data-house':i});
+  wheel.append(p,h);
+  const [gx,gy]=pt(171,mid),[hx,hy]=pt(130,mid);
+  wheel.append(el('text',{x:gx,y:gy,class:'sg'},s.g+'\uFE0E'),el('text',{x:hx,y:hy,class:'hn'},i+1));
+});
+wheel.append(el('circle',{cx:200,cy:200,r:110,class:'hub'}),el('circle',{cx:200,cy:200,r:84,class:'ring'}),el('circle',{cx:200,cy:200,r:3,class:'ring'}),aspLayer);
+[['ASC',180],['IC',270],['DSC',0],['MC',90]].forEach(([t,a])=>{const[x,y]=pt(96,a);wheel.append(el('text',{x,y,class:'axis'},t))});
+
+function drawAspects(i){
+  aspLayer.replaceChildren();
+  const from=pt(84,180+i*30+15);
+  [[6,'opp'],[3,'sq'],[9,'sq'],[4,'tri'],[8,'tri'],[2,'sex'],[10,'sex']].forEach(([k,c])=>{
+    const to=pt(84,180+((i+k)%12)*30+15);
+    aspLayer.append(el('line',{x1:from[0],y1:from[1],x2:to[0],y2:to[1],class:'asp '+c}));
+  });
+  aspLayer.append(el('circle',{cx:from[0],cy:from[1],r:4,fill:'var(--ink)'}));
+}
+function clearSel(){$$('.seg.sel',wheel).forEach(x=>x.classList.remove('sel'));$$('#planet-row button').forEach(b=>b.setAttribute('aria-pressed','false'))}
+const rel=(i,k)=>SIGNS[(i+k)%12].n;
+
+function selectSign(i){
+  clearSel();$(`[data-sign="${i}"]`,wheel).classList.add('sel');drawAspects(i);
+  const s=SIGNS[i], dign=PLANETS.filter(p=>p.ex===s.n).map(p=>p.n);
+  $('#panel').innerHTML=`<h3>${G(s.g)} ${s.n}</h3>
+   <div class="tags"><span class="tag">${s.el}</span><span class="tag">${s.mo}</span><span class="tag">${i%2?'Nocturnal':'Diurnal'}</span><span class="tag">${s.d}</span></div>
+   <p>${s.core}</p>
+   <dl><dt>Ruler</dt><dd>${s.r}${s.mr?` (traditional), ${s.mr} (modern)`:''}</dd>
+   <dt>Exalted here</dt><dd>${dign.join(', ')||'None in the traditional scheme'}</dd>
+   <dt>Opposite sign</dt><dd>${rel(i,6)}: the other end of the same axis</dd>
+   <dt>Same element</dt><dd>${rel(i,4)}, ${rel(i,8)} (trine)</dd>
+   <dt>Same modality</dt><dd>${rel(i,3)}, ${rel(i,9)} (square)</dd>
+   <dt>Sextile</dt><dd>${rel(i,2)}, ${rel(i,10)}</dd>
+   <dt>No aspect</dt><dd>${rel(i,1)}, ${rel(i,5)}, ${rel(i,7)}, ${rel(i,11)}: called aversion in the Hellenistic tradition</dd></dl>
+   <div class="actions"><button class="btn primary" type="button" data-read="sign" data-i="${i}">Read the full entry</button>
+   <button class="btn" type="button" data-use="sign" data-i="${i}">Use ${s.n} in the builder</button></div>`;
+}
+function selectHouse(i){
+  clearSel();$(`[data-house="${i}"]`,wheel).classList.add('sel');aspLayer.replaceChildren();
+  const h=HOUSES[i];
+  $('#panel').innerHTML=`<h3>${ORD(i+1)} house</h3>
+   <div class="tags"><span class="tag">${KIND(i)}</span><span class="tag">Hellenistic name: ${h.old}</span></div>
+   <p>The area of life concerned with ${h.t}.</p>
+   <dl><dt>Strength</dt><dd>${KIND(i)==='Angular'?'Angular houses are the most prominent: planets here act visibly.':KIND(i)==='Succedent'?'Succedent houses follow the angles: planets here are stable and supporting.':'Cadent houses fall away from the angles: planets here work in the background.'}</dd>
+   <dt>Planetary joy</dt><dd>${h.joy?h.joy+' is said to rejoice here':'No planet has its joy here'}</dd>
+   <dt>Opposite house</dt><dd>${ORD((i+6)%12+1)}: ${HOUSES[(i+6)%12].t}</dd></dl>
+   <div class="actions"><button class="btn primary" type="button" data-read="house" data-i="${i}">Read the full entry</button>
+   <button class="btn" type="button" data-use="house" data-i="${i}">Use the ${ORD(i+1)} house in the builder</button></div>`;
+}
+function selectPlanet(i){
+  clearSel();aspLayer.replaceChildren();$$('#planet-row button')[i].setAttribute('aria-pressed','true');
+  const p=PLANETS[i];
+  const dig=p.dom?`<dt>Domicile</dt><dd>${p.dom.join(', ')}</dd><dt>Exaltation</dt><dd>${p.ex}</dd><dt>Detriment</dt><dd>${p.dom.map(opp).join(', ')}</dd><dt>Fall</dt><dd>${opp(p.ex)}</dd>`
+    :`<dt>Rulership</dt><dd>${p.mod} in modern astrology. It has no place in the traditional dignity scheme.</dd>`;
+  $('#panel').innerHTML=`<h3>${G(p.g)} ${p.n}</h3>
+   <div class="tags"><span class="tag">${p.grp}</span></div>
+   <p>The function of ${p.fn}.</p>
+   <dl><dt>Cycle</dt><dd>${p.per}</dd><dt>Time in one sign</dt><dd>${p.ps}</dd>${dig}</dl>
+   <div class="actions"><button class="btn primary" type="button" data-read="planet" data-i="${i}">Read the full entry</button>
+   <button class="btn" type="button" data-use="planet" data-i="${i}">Use ${p.n} in the builder</button></div>`;
+}
+PLANETS.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');b.innerHTML=`${G(p.g)} ${p.n}`;b.onclick=()=>selectPlanet(i);$('#planet-row').append(b)});
+function wheelPick(t){if(t.dataset.sign!=null)selectSign(+t.dataset.sign);else if(t.dataset.house!=null)selectHouse(+t.dataset.house)}
+wheel.addEventListener('click',e=>wheelPick(e.target));
+wheel.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wheelPick(e.target)}});
+$('#panel').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
+  if(b.dataset.read==='sign')go('signs',findHeading('signs',new RegExp('^\\W*'+SIGNS[i].n+'\\b','i')));
+  if(b.dataset.read==='house'){const w=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'][i];
+    go('houses',findHeading('houses',new RegExp('^\\W*(the\\s+)?('+ORD(i+1)+'|'+w+')\\s+house','i')))}
+  if(b.dataset.read==='planet'){const p=PLANETS[i];go(p.ch,findHeading(p.ch,new RegExp('^\\W*(the\\s+)?'+p.n+'\\b','i')))}
+  if(b.dataset.use){const id={sign:'b-sign',house:'b-house',planet:'b-planet'}[b.dataset.use];$('#'+id).value=i;build();go('build')}
+});
+
+/* ---------- builder ---------- */
+const opt=(v,t)=>`<option value="${v}">${t}</option>`;
+$('#b-planet').innerHTML=PLANETS.map((p,i)=>opt(i,p.n)).join('');
+$('#b-sign').innerHTML=SIGNS.map((s,i)=>opt(i,s.n)).join('');
+$('#b-house').innerHTML=HOUSES.map((h,i)=>opt(i,ORD(i+1)+' house')).join('');
+$('#b-aspect').innerHTML=opt('','None')+ASPECTS.map((a,i)=>opt(i,a.n+' ('+a.deg+'\u00B0)')).join('');
+$('#b-planet2').innerHTML=PLANETS.map((p,i)=>opt(i,p.n)).join('');
+$('#b-planet').value=4;$('#b-sign').value=3;$('#b-house').value=9;$('#b-planet2').value=6;
+
+function dignity(p,s){
+  if(!p.dom)return`${p.n} stays in one sign for ${p.ps}, so everyone born in those years shares ${p.n} in ${s.n}. Give more weight to its house and its aspects than to its sign.`;
+  if(p.dom.includes(s.n))return`${p.n} is in its domicile in ${s.n}. It is at home here: traditional astrology reads it as working by its own rules with what it needs to hand.`;
+  if(p.ex===s.n)return`${p.n} is exalted in ${s.n}. Traditional astrology treats it as an honoured guest whose expression is strengthened.`;
+  if(p.dom.map(opp).includes(s.n))return`${p.n} is in detriment in ${s.n}, the sign opposite its home. Traditional authors read strain here because it must work by unfamiliar rules. Many modern astrologers read a skill that has to be learned.`;
+  if(opp(p.ex)===s.n)return`${p.n} is in its fall in ${s.n}, the sign opposite its exaltation. Traditionally it is read as less heard or less sure of itself. Many modern astrologers treat it as a different style, not a defect.`;
+  return`${p.n} has no major dignity or debility in ${s.n}. It is called peregrine in traditional astrology: its condition depends more on its ruler, house and aspects.`;
+}
+function build(){
+  const p=PLANETS[+$('#b-planet').value], si=+$('#b-sign').value, s=SIGNS[si], hi=+$('#b-house').value, h=HOUSES[hi];
+  const ai=$('#b-aspect').value, p2=PLANETS[+$('#b-planet2').value];
+  const ruler=p.n===s.r?`${p.n} rules ${s.n} itself, so the chain stops here: this placement answers to no other planet.`
+    :`${s.n} is ruled by ${s.r}${s.mr?` (and ${s.mr} in modern astrology)`:''}. Find ${s.r} in the same chart next: its sign and house describe what this ${p.n} answers to and where its efforts lead.`;
+  let asp='';
+  if(ai!==''){
+    const a=ASPECTS[+ai];
+    asp=p2.n===p.n?`<li><strong>Aspect.</strong> Choose a different second planet to add an aspect.</li>`
+      :`<li><strong>Add an aspect: ${p.n} ${a.n} ${p2.n}.</strong> ${p.n} (${p.fn}) and ${p2.n} (${p2.fn}) ${a.t}. Read the two drives first, then the kind of contact, then the signs and houses each planet sits in. <a href="#aspects">The aspects chapter</a> shows how.</li>`;
+  }
+  $('#b-out').innerHTML=`<p class="formula">${G(p.g)} ${p.n} in ${G(s.g)} ${s.n} in the ${ORD(hi+1)} house</p>
+  <ol>
+   <li><strong>What: the planet.</strong> ${p.n} is the function of ${p.fn}.</li>
+   <li><strong>How: the sign.</strong> In ${s.n} it works in a way that is ${s.style}. ${s.n} is ${s.mo.toLowerCase()} ${s.el.toLowerCase()}.</li>
+   <li><strong>Where: the house.</strong> The ${ORD(hi+1)} house covers ${h.t}. It is ${KIND(hi).toLowerCase()}${KIND(hi)==='Angular'?', so the planet is prominent':KIND(hi)==='Cadent'?', so the planet tends to work in the background':', so the planet is steady and supporting'}.</li>
+   <li><strong>Condition.</strong> ${dignity(p,s)}</li>
+   <li><strong>Follow the ruler.</strong> ${ruler}</li>
+   ${asp}
+  </ol>
+  <p><strong>First sentence.</strong> This person's ${p.noun} is ${s.style}, and it shows most in matters of ${h.t}.</p>
+  <p class="note-box">This is a starting sentence, not a reading. A real interpretation weighs the aspects, the ruler and the rest of the chart, and checks the result against the person's life.</p>
+  <p><a class="btn" href="#${p.ch}">Read about ${p.n}</a> <a class="btn" href="#signs">Read about the signs</a> <a class="btn" href="#houses">Read about the houses</a></p>`;
+}
+$$('.builder select').forEach(x=>{x.addEventListener('change',build);x.addEventListener('input',build)});
+
+/* ---------- rail toggle (small screens) ---------- */
+$('#rail-toggle').onclick=()=>{const r=$('#rail'),c=r.classList.toggle('closed');$('#rail-toggle').textContent=c?'Show index':'Hide index';$('#rail-toggle').setAttribute('aria-expanded',!c)};
+$('#rail').addEventListener('click',e=>{if(e.target.closest('a.navlink,#results button')&&matchMedia('(max-width:860px)').matches&&!$('#rail').classList.contains('closed'))$('#rail-toggle').click()});
+
+
+
+/* ---------- hero: stats and a fixed field of stars ---------- */
+(function(){
+  const w=chapters.reduce((n,c)=>n+c.textContent.trim().split(/\s+/).length,0), src=$$('ul.sources li').length;
+  $('#stats').textContent=`${chapters.length} chapters \u00B7 ${Math.round(w/1000)},000 words \u00B7 ${src} sources \u00B7 ${terms.length} defined terms`;
+  const cv=$('#sky');if(!cv)return;
+  function draw(){
+    const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!r.width)return;
+    cv.width=r.width*d;cv.height=r.height*d;const x=cv.getContext('2d');x.scale(d,d);
+    let seed=20261220;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+    x.fillStyle=getComputedStyle(cv).color;
+    const n=Math.round(r.width*r.height/2600);
+    for(let i=0;i<n;i++){const px=rnd()*r.width,py=rnd()*r.height,m=rnd();
+      x.globalAlpha=(.10+m*.45)*Math.min(1,.25+px/r.width);x.beginPath();x.arc(px,py,m>.97?1.5:m>.8?.95:.55,0,7);x.fill()}
+  }
+  draw();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(draw,150)});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+})();
+
+selectSign(0);build();paintProgress();route();
+</script>
+</body>
+</html>

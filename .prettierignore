@@ -6,3 +6,5 @@ docs
 # hand-set markup and prose: the inline SVG and the README tables read better as written
 index.html
 *.md
+# the course: one assembled page of long prose
+study

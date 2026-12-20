@@ -32,6 +32,8 @@ jobs:
           sed -i "s/const VERSION = 'dev'/const VERSION = '$v'/" sw.js
           mkdir _site
           cp -r index.html manifest.webmanifest sw.js dist assets _site/
+          mkdir _site/study
+          cp study/index.html _site/study/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
